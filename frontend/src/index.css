@@ -1,0 +1,232 @@
+@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap");
+
+@import "tailwindcss";
+
+/* ========================================
+   CHAMPIONS ARISING MINISTRY - BRAND TOKENS
+======================================== */
+
+:root {
+  --brand-background: #0b0b0b;
+  --brand-surface: #141414;
+  --brand-card: #1c1c1c;
+
+  --brand-primary: #d4af37;
+  --brand-primary-light: #e8c968;
+
+  --brand-white: #ffffff;
+  --brand-text-secondary: #a3a3a3;
+  --brand-border: #303030;
+}
+
+/* ========================================
+   TAILWIND THEME CONFIGURATION
+======================================== */
+
+@theme inline {
+  --color-brand-background: var(--brand-background);
+  --color-brand-surface: var(--brand-surface);
+  --color-brand-card: var(--brand-card);
+
+  --color-brand-primary: var(--brand-primary);
+  --color-brand-primary-light: var(--brand-primary-light);
+
+  --color-brand-white: var(--brand-white);
+  --color-brand-muted: var(--brand-text-secondary);
+  --color-brand-border: var(--brand-border);
+
+  --font-sans: "Inter", sans-serif;
+}
+
+/* ========================================
+   GLOBAL RESET
+======================================== */
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+
+  background-color: var(--brand-background);
+  color: var(--brand-white);
+
+  font-family: "Inter", sans-serif;
+  font-weight: 500;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+button,
+input,
+textarea,
+select {
+  font: inherit;
+}
+
+button {
+  cursor: pointer;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.public-page-shell::before {
+  position: fixed;
+  z-index: -1;
+  inset: -25%;
+  background:
+    radial-gradient(ellipse at 18% 18%, rgb(212 175 55 / 7%), transparent 34%),
+    radial-gradient(ellipse at 84% 38%, rgb(88 64 160 / 8%), transparent 38%),
+    radial-gradient(ellipse at 48% 88%, rgb(212 175 55 / 4%), transparent 32%);
+  content: "";
+  pointer-events: none;
+  animation: ambient-drift 28s ease-in-out infinite alternate;
+}
+
+.primary-nav-link::after {
+  position: absolute;
+  right: 12px;
+  bottom: 4px;
+  left: 12px;
+  height: 2px;
+  border-radius: 999px;
+  background: var(--brand-primary);
+  content: "";
+  transform: scaleX(0);
+  transform-origin: left;
+  transition: transform 180ms ease;
+}
+
+.primary-nav-link:hover::after,
+.primary-nav-link[aria-current="page"]::after {
+  transform: scaleX(1);
+}
+
+@keyframes ambient-drift {
+  from { transform: translate3d(-1.5%, -1%, 0) scale(1); }
+  to { transform: translate3d(1.5%, 1%, 0) scale(1.04); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .public-page-shell::before {
+    animation: none;
+  }
+
+  .primary-nav-link::after {
+    transition: none;
+  }
+}
+
+html[data-theme="light"] {
+  --brand-background: #f3f4f6;
+  --brand-surface: #ffffff;
+  --brand-card: #ffffff;
+  --brand-primary: #987000;
+  --brand-primary-light: #b38a16;
+  --brand-white: #17191d;
+  --brand-text-secondary: #5e6570;
+  --brand-border: #d7dbe1;
+}
+
+.quick-icon {
+  display: flex;
+  width: 40px;
+  height: 40px;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+}
+
+.quick-icon-blue { color: #2877ef; background: #e8f1ff; }
+.quick-icon-green { color: #00a95c; background: #e5f8ee; }
+.quick-icon-purple { color: #9328de; background: #f3e8fb; }
+.quick-icon-teal { color: #00a99a; background: #e2f8f5; }
+.quick-icon-pink { color: #ed258c; background: #fde9f3; }
+.quick-icon-orange { color: #ed6700; background: #fff0e4; }
+
+html[data-theme="dark"] .quick-icon-blue { color: #65a2ff; background: #172941; }
+html[data-theme="dark"] .quick-icon-green { color: #4ade80; background: #153326; }
+html[data-theme="dark"] .quick-icon-purple { color: #c084fc; background: #2b1d3b; }
+html[data-theme="dark"] .quick-icon-teal { color: #2dd4bf; background: #153330; }
+html[data-theme="dark"] .quick-icon-pink { color: #f472b6; background: #391d2e; }
+html[data-theme="dark"] .quick-icon-orange { color: #fb923c; background: #392619; }
+
+.social-link {
+  display: inline-flex;
+  width: 40px;
+  height: 40px;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--brand-border);
+  border-radius: 999px;
+  color: var(--brand-muted);
+  transition: color 160ms ease, border-color 160ms ease, background-color 160ms ease;
+}
+
+.social-link:hover {
+  border-color: var(--brand-primary);
+  background-color: var(--brand-card);
+  color: var(--brand-primary);
+}
+
+.social-link svg {
+  width: 18px;
+  height: 18px;
+}
+
+.loading-ring {
+  border: 2px solid rgba(212, 175, 55, 0.18);
+  border-top-color: var(--brand-primary);
+  box-shadow: 0 0 32px rgba(212, 175, 55, 0.12);
+  animation: loading-spin 1.4s linear infinite;
+}
+
+.loading-core {
+  animation: loading-pulse 1.8s ease-in-out infinite;
+}
+
+.loading-progress {
+  animation: loading-progress 1.2s ease-in-out infinite;
+}
+
+@keyframes loading-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes loading-pulse {
+  50% { transform: scale(1.08); box-shadow: 0 0 24px rgba(212, 175, 55, 0.28); }
+}
+
+@keyframes loading-progress {
+  0% { width: 10%; transform: translateX(0); }
+  50% { width: 70%; }
+  100% { width: 10%; transform: translateX(180%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-ring,
+  .loading-core,
+  .loading-progress {
+    animation-duration: 3s;
+  }
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
+}

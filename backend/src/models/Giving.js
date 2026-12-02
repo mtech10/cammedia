@@ -1,0 +1,23 @@
+const mongoose = require("mongoose");
+const defaults = require("../config/givingDefaults");
+
+const givingSchema = new mongoose.Schema({
+  bankName: { type: String, required: true, trim: true, maxlength: 120, default: defaults.bankName },
+  accountName: { type: String, required: true, trim: true, maxlength: 120, default: defaults.accountName },
+  accountNumber: { type: String, required: true, trim: true, maxlength: 50, default: defaults.accountNumber },
+  currency: { type: String, required: true, trim: true, uppercase: true, minlength: 3, maxlength: 3, default: defaults.currency },
+  instructions: { type: String, trim: true, maxlength: 1000, default: defaults.instructions },
+  approvedChannels: {
+    type: [{ type: String, trim: true, maxlength: 120 }],
+    default: [],
+    validate: {
+      validator: (channels) => channels.length <= 10,
+      message: "A maximum of 10 approved channels is allowed",
+    },
+  },
+  active: { type: Boolean, default: true },
+}, { timestamps: true });
+
+givingSchema.path("currency").validate((value) => /^[A-Z]{3}$/.test(value), "Currency must be a three-letter code");
+
+module.exports = mongoose.model("Giving", givingSchema);
