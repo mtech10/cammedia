@@ -16,7 +16,6 @@ function Modal({
     full: "max-w-6xl",
   };
 
-  // Handle Escape key and background scrolling
   useEffect(() => {
     if (!isOpen) return;
 
@@ -63,7 +62,10 @@ function Modal({
         `}
       >
         <div className="flex items-center justify-between border-b border-brand-border px-5 py-4">
-          <h2 id="modal-title" className="text-lg font-semibold text-brand-white">
+          <h2
+            id="modal-title"
+            className="text-lg font-semibold text-brand-white"
+          >
             {title}
           </h2>
 

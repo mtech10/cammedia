@@ -1,3 +1,5 @@
+import logo from "../../public/favicon.png";
+
 export default function LoadingScreen() {
   return (
     <div
@@ -21,6 +23,7 @@ export default function LoadingScreen() {
               className="loading-ring absolute inset-0 rounded-full"
               aria-hidden="true"
             />
+            <img src={logo} alt="Champions Logo" width="150" />
           </span>
         </span>
       </div>

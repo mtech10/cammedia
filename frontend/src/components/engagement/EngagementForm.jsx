@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { api } from "../../../services/api";
-import Button from "../../../components/ui/Button";
-import BrandLogo from "../../../components/ui/BrandLogo";
+import { api } from "../../services/api";
+import Button from "../../ui/Button";
+import BrandLogo from "../../ui/BrandLogo";
 
 export default function EngagementForm({ type }) {
   const prayer = type === "prayer";

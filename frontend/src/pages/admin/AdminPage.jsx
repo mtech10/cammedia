@@ -1,8 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "react-router-dom";
 import { api } from "../../services/api";
-import Card from "../../components/ui/Card";
-import Button from "../../components/ui/Button";
+import Card from "../../ui/Card";
+import Button from "../../ui/Button";
 
 const headings = {
   messages: "Sermons",

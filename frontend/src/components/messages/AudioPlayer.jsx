@@ -1,4 +1,4 @@
-import { useAudio } from "../context/useAudio";
+import { useAudio } from "../../context/audio/useAudio";
 
 function formatTime(seconds) {
   if (!Number.isFinite(seconds)) return "0:00";

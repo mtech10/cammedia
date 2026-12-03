@@ -1,13 +1,13 @@
 import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import { Mail, Menu, Moon, Phone, Send, Sun, X } from "lucide-react";
-import AudioPlayer from "../features/messages/components/AudioPlayer";
-import Modal from "../components/ui/Modal";
+import AudioPlayer from "../components/messages/AudioPlayer";
+import Modal from "../ui/Modal";
 import { useTheme } from "../context/useTheme";
-import EngagementForm from "../features/engagement/components/EngagementForm";
-import BrandLogo from "../components/ui/BrandLogo";
-import GivingInformation from "../components/ui/GivingInformation";
-import AboutMinistry from "../components/ui/AboutMinistry";
+import EngagementForm from "../components/engagement/EngagementForm";
+import BrandLogo from "../ui/BrandLogo";
+import GivingInformation from "../ui/GivingInformation";
+import AboutMinistry from "../ui/AboutMinistry";
 
 const links = [
   ["Home", "/"],

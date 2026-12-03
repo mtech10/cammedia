@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { api } from "../../services/api";
-import Card from "../../components/ui/Card";
+import Card from "../../ui/Card";
 
 export default function DashboardPage() {
   const [admin, setAdmin] = useState(null);

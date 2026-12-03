@@ -1,4 +1,4 @@
-import { useTheme } from "../../context/useTheme";
+import { useTheme } from "../context/useTheme";
 
 export default function BrandLogo({ className = "" }) {
   const { theme } = useTheme();

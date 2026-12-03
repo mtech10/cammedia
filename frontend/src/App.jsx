@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
-import LoadingScreen from "./components/ui/LoadingScreen";
+import LoadingScreen from "./ui/LoadingScreen";
 import PublicLayout from "./layouts/PublicLayout";
 import AdminLayout from "./layouts/AdminLayout";
 import HomePage from "./pages/public/HomePage";

@@ -3,7 +3,7 @@ import { createRoot } from "react-dom/client";
 
 import { BrowserRouter } from "react-router-dom";
 import App from "./App.jsx";
-import { AudioProvider } from "./features/messages/context/AudioContext.jsx";
+import { AudioProvider } from "./context/audio/AudioContext.jsx";
 import { ThemeProvider } from "./context/ThemeProvider.jsx";
 
 import "./index.css";

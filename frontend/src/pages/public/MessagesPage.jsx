@@ -1,7 +1,7 @@
 import { useMemo, useState } from "react";
 import { Filter, Search } from "lucide-react";
-import MessageCard from "../../features/messages/components/MessageCard";
-import { messages } from "../../features/messages/messages";
+import MessageCard from "../../components/messages/MessageCard";
+import { messages } from "../../components/messages/messages";
 
 export default function MessagesPage() {
   const [search, setSearch] = useState("");

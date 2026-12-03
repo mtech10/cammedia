@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { api } from "../../services/api";
-import Button from "../../components/ui/Button";
+import Button from "../../ui/Button";
 
 export default function LoginPage() {
   const navigate = useNavigate();

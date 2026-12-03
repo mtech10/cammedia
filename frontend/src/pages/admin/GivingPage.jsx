@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import Card from "../../components/ui/Card";
-import Button from "../../components/ui/Button";
+import Card from "../../ui/Card";
+import Button from "../../ui/Button";
 import { api } from "../../services/api";
 
 const emptyForm = {

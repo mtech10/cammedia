@@ -1,4 +1,4 @@
-import { useAudio } from "../context/useAudio";
+import { useAudio } from "../../context/audio/useAudio";
 import { Download, Pause, Play } from "lucide-react";
 
 function MessageCard({
@@ -34,15 +34,22 @@ function MessageCard({
 
   if (variant === "list") {
     return (
-      <article className={`flex min-w-0 items-center gap-2 rounded-2xl border border-brand-border bg-brand-card p-2 shadow-sm sm:gap-2.5 ${className}`}>
+      <article
+        className={`flex min-w-0 items-center gap-2 rounded-2xl border border-brand-border bg-brand-card p-2 shadow-sm sm:gap-2.5 ${className}`}
+      >
         <img
           src={flyer}
-          alt={`${title} sermon artwork`}
+          alt={`${title} sermon flyer`}
           loading="lazy"
           className="h-14 w-14 shrink-0 rounded-xl object-cover sm:h-14 sm:w-14"
         />
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-sm font-bold uppercase text-brand-white" title={title}>{title}</h2>
+          <h2
+            className="truncate text-sm font-bold uppercase text-brand-white"
+            title={title}
+          >
+            {title}
+          </h2>
           <p className="mt-1 truncate text-xs text-brand-muted">{preacher}</p>
           <div className="mt-2 flex flex-nowrap gap-1">
             <button
@@ -52,7 +59,11 @@ function MessageCard({
               aria-label={`${currentlyPlaying ? "Pause" : "Play"} ${title}`}
               className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-brand-primary px-2 py-1.5 text-[11px] font-semibold text-black transition hover:bg-brand-primary-light disabled:cursor-not-allowed disabled:opacity-50"
             >
-              {currentlyPlaying ? <Pause className="h-3 w-3 fill-current" /> : <Play className="h-3 w-3 fill-current" />}
+              {currentlyPlaying ? (
+                <Pause className="h-3 w-3 fill-current" />
+              ) : (
+                <Play className="h-3 w-3 fill-current" />
+              )}
               {currentlyPlaying ? "Pause" : "Play"}
             </button>
             {downloadUrl && (
@@ -119,9 +130,11 @@ function MessageCard({
             sm:group-focus-within:opacity-100
           "
         >
-          {currentlyPlaying
-            ? <Pause className="h-4 w-4 fill-current" />
-            : <Play className="h-4 w-4 fill-current" />}
+          {currentlyPlaying ? (
+            <Pause className="h-4 w-4 fill-current" />
+          ) : (
+            <Play className="h-4 w-4 fill-current" />
+          )}
         </button>
       </div>
 

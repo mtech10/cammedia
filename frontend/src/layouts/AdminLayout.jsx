@@ -1,6 +1,6 @@
 import { Link, Navigate, NavLink, Outlet } from "react-router-dom";
 import { LayoutDashboard, Image, CalendarDays, Radio, MapPin, CreditCard, HeartHandshake, Settings, Users, ScrollText, LogOut } from "lucide-react";
-import BrandLogo from "../components/ui/BrandLogo";
+import BrandLogo from "../ui/BrandLogo";
 
 const links = [
   ["Overview", "", LayoutDashboard],
