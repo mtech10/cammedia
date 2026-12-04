@@ -3,6 +3,15 @@ function notFound(req, res) {
 }
 
 function errorHandler(err, req, res, next) {
+  if (err?.name === "MulterError") {
+    const tooLarge = err.code === "LIMIT_FILE_SIZE";
+    return res.status(tooLarge ? 413 : 400).json({
+      success: false,
+      message: tooLarge
+        ? "File exceeds the upload size limit"
+        : "Invalid file upload",
+    });
+  }
   if (err?.code === 11000) {
     return res.status(409).json({ success: false, message: "A record with that value already exists" });
   }

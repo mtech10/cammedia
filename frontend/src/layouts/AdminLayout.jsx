@@ -54,7 +54,7 @@ export default function AdminLayout() {
 
   return (
     <div className="min-h-screen bg-brand-background md:grid md:grid-cols-[240px_1fr]">
-      <aside className="border-b border-brand-border bg-brand-surface px-4 py-5 md:min-h-screen md:border-b-0 md:border-r">
+      <aside className="border-b border-brand-border bg-brand-surface px-4 py-5 md:sticky md:top-0 md:h-screen md:self-start md:overflow-y-auto md:border-b-0 md:border-r">
         <Link to="/" className="block"><BrandLogo className="h-12 w-48" /></Link>
         <nav className="mt-6 flex gap-2 overflow-x-auto md:flex-col">
           {visibleLinks.map(([label, section, Icon]) => (

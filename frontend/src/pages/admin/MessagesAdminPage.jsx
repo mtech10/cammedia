@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { Pencil, Trash2 } from "lucide-react";
-import { api } from "../../services/api";
+import { api, isTelegramUrl, mediaUrl } from "../../services/api";
 import Button from "../../ui/Button";
 import Card from "../../ui/Card";
 
@@ -30,6 +30,8 @@ export default function MessagesAdminPage() {
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploading, setUploading] = useState("");
+  const [uploadedFiles, setUploadedFiles] = useState({ coverUrl: "", audioUrl: "" });
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -52,7 +54,29 @@ export default function MessagesAdminPage() {
   const resetForm = () => {
     setForm(emptyForm);
     setEditingId(null);
+    setUploadedFiles({ coverUrl: "", audioUrl: "" });
     setSuccess("");
+  };
+
+  const uploadFile = async (field, kind, event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setUploading(field);
+    setError("");
+    setSuccess("");
+    const body = new FormData();
+    body.append("file", file);
+    try {
+      const { data } = await api(`/admin/media/${kind}`, { method: "POST", body });
+      setForm((current) => ({ ...current, [field]: data.url }));
+      setUploadedFiles((current) => ({ ...current, [field]: data.filename }));
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setUploading("");
+    }
   };
 
   const submit = async (event) => {
@@ -81,6 +105,7 @@ export default function MessagesAdminPage() {
   };
 
   const editMessage = (message) => {
+    const existingAudioUrl = isTelegramUrl(message.audioUrl) ? "" : message.audioUrl || "";
     setForm({
       title: message.title || "",
       preacher: message.preacher || "",
@@ -88,12 +113,14 @@ export default function MessagesAdminPage() {
       description: message.description || "",
       preachedAt: toLocalDateTime(message.preachedAt),
       coverUrl: message.coverUrl || "",
-      audioUrl: message.audioUrl || "",
+      audioUrl: existingAudioUrl,
       featured: Boolean(message.featured),
       published: Boolean(message.published),
     });
+    setUploadedFiles({ coverUrl: "", audioUrl: "" });
     setEditingId(message._id);
     setError("");
+    setSuccess(isTelegramUrl(message.audioUrl) ? "Telegram links cannot be played as sermon audio. Upload an audio file to replace the old link." : "");
     setSuccess("");
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
@@ -114,7 +141,7 @@ export default function MessagesAdminPage() {
     <div className="mx-auto max-w-4xl">
       <p className="text-xs font-bold uppercase tracking-widest text-brand-primary">Content management</p>
       <h1 className="mt-2 text-3xl font-bold">Messages</h1>
-      <p className="mt-2 text-sm text-brand-muted">Add a message and attach its flyer and audio using hosted media URLs.</p>
+      <p className="mt-2 text-sm text-brand-muted">Upload a flyer image and sermon audio file from your device. Telegram post links are not direct audio sources.</p>
 
       <Card className="mt-6">
         <h2 className="text-lg font-bold">{editingId ? "Edit message" : "Add a message"}</h2>
@@ -131,12 +158,24 @@ export default function MessagesAdminPage() {
           <label className="text-sm font-semibold">Preached on
             <input type="datetime-local" value={form.preachedAt} onChange={(event) => setForm({ ...form, preachedAt: event.target.value })} className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 outline-none focus:border-brand-primary" />
           </label>
-          <label className="text-sm font-semibold sm:col-span-2">Flyer image URL
-            <input type="url" value={form.coverUrl} onChange={(event) => setForm({ ...form, coverUrl: event.target.value })} placeholder="https://your-media-host.example/flyer.jpg" className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 outline-none focus:border-brand-primary" />
-          </label>
-          <label className="text-sm font-semibold sm:col-span-2">Audio URL
-            <input type="url" value={form.audioUrl} onChange={(event) => setForm({ ...form, audioUrl: event.target.value })} placeholder="https://your-media-host.example/message.mp3" className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 outline-none focus:border-brand-primary" />
-          </label>
+          <div className="sm:col-span-2">
+            <label className="block text-sm font-semibold">Flyer image
+              <input type="file" accept="image/jpeg,image/png,image/webp,image/gif" onChange={(event) => uploadFile("coverUrl", "image", event)} className="mt-2 block w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-brand-primary file:px-3 file:py-2 file:font-semibold file:text-black" />
+              <span className="mt-1 block text-xs font-normal text-brand-muted">JPEG, PNG, WebP or GIF; maximum 8 MB.</span>
+            </label>
+            {uploading === "coverUrl" && <p role="status" className="mt-2 text-xs text-brand-muted">Uploading flyer...</p>}
+            {uploadedFiles.coverUrl && <p className="mt-2 text-xs text-brand-muted">Uploaded: {uploadedFiles.coverUrl}</p>}
+            {form.coverUrl && <img src={mediaUrl(form.coverUrl)} alt="Message flyer preview" className="mt-3 h-32 w-32 rounded-lg border border-brand-border object-cover" />}
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block text-sm font-semibold">Sermon audio
+              <input type="file" accept="audio/mpeg,audio/mp4,audio/wav,audio/x-wav,audio/ogg,.mp3,.m4a,.wav,.ogg" onChange={(event) => uploadFile("audioUrl", "audio", event)} className="mt-2 block w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-brand-primary file:px-3 file:py-2 file:font-semibold file:text-black" />
+              <span className="mt-1 block text-xs font-normal text-brand-muted">MP3, M4A, WAV or OGG; maximum 100 MB. Select the actual audio file, not a Telegram channel/post link.</span>
+            </label>
+            {uploading === "audioUrl" && <p role="status" className="mt-2 text-xs text-brand-muted">Uploading audio...</p>}
+            {uploadedFiles.audioUrl && <p className="mt-2 text-xs text-brand-muted">Uploaded: {uploadedFiles.audioUrl}</p>}
+            {form.audioUrl && <audio controls preload="metadata" src={mediaUrl(form.audioUrl)} className="mt-3 w-full" />}
+          </div>
           <label className="text-sm font-semibold sm:col-span-2">Description
             <textarea rows="3" maxLength={2000} value={form.description} onChange={(event) => setForm({ ...form, description: event.target.value })} className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 outline-none focus:border-brand-primary" />
           </label>
@@ -151,7 +190,7 @@ export default function MessagesAdminPage() {
           {error && <p role="alert" className="text-sm text-red-400 sm:col-span-2">{error}</p>}
           {success && <p role="status" className="text-sm text-green-500 sm:col-span-2">{success}</p>}
           <div className="flex gap-3 sm:col-span-2">
-            <Button type="submit" loading={saving}>{editingId ? "Save changes" : "Add message"}</Button>
+            <Button type="submit" loading={saving} disabled={Boolean(uploading)}>{editingId ? "Save changes" : "Add message"}</Button>
             {editingId && <Button type="button" variant="secondary" onClick={resetForm}>Cancel</Button>}
           </div>
         </form>

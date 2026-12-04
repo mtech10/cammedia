@@ -10,6 +10,7 @@ const ActivityLog = require("../models/ActivityLog");
 const Setting = require("../models/Setting");
 const { normalizeGiving } = require("../utils/giving");
 const { authenticate, authorize } = require("../middleware/auth");
+const { uploadMedia } = require("../middleware/mediaUpload");
 const activity = require("../middleware/activity");
 
 const router = express.Router();
@@ -45,6 +46,21 @@ async function crud(Model, resource) {
 crud(Message, "messages");
 crud(Event, "events");
 crud(Location, "locations");
+
+router.post("/media/:kind", authorize("messages"), uploadMedia, (req, res) => {
+  if (!req.file) {
+    return res.status(400).json({ success: false, message: "Choose a file to upload" });
+  }
+  const directory = req.params.kind === "image" ? "images" : "audio";
+  res.status(201).json({
+    success: true,
+    data: {
+      url: `/uploads/${directory}/${req.file.filename}`,
+      filename: req.file.originalname,
+      contentType: req.file.mimetype,
+    },
+  });
+});
 
 router.get("/overview", async (req, res, next) => {
   try {

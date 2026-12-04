@@ -6,6 +6,7 @@ import {
 } from "react";
 
 import { AudioContext } from "./AudioContext.js";
+import { isTelegramUrl } from "../../services/api";
 
 const STORAGE_KEY = "cam_continue_listening";
 
@@ -19,7 +20,8 @@ function readSavedPlayback() {
       !["string", "number"].includes(typeof message.id) ||
       typeof message.title !== "string" ||
       typeof message.preacher !== "string" ||
-      typeof message.audioUrl !== "string"
+      typeof message.audioUrl !== "string" ||
+      isTelegramUrl(message.audioUrl)
     ) {
       return null;
     }
@@ -167,6 +169,10 @@ export function AudioProvider({ children }) {
       const audio = audioRef.current;
 
       if (!audio || !message?.audioUrl) return;
+      if (isTelegramUrl(message.audioUrl)) {
+        setError("Telegram links cannot be played as audio here. Upload an audio file or use a direct audio URL.");
+        return;
+      }
 
       try {
         setError(null);

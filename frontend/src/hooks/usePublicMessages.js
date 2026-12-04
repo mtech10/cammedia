@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { api } from "../services/api";
+import { api, isTelegramUrl, mediaUrl } from "../services/api";
 
 export default function usePublicMessages() {
   const [messages, setMessages] = useState([]);
@@ -14,8 +14,9 @@ export default function usePublicMessages() {
           setMessages((data || []).map((message) => ({
             ...message,
             id: message._id,
-            flyer: message.coverUrl,
-            downloadUrl: message.audioUrl,
+            flyer: mediaUrl(message.coverUrl),
+            audioUrl: isTelegramUrl(message.audioUrl) ? "" : mediaUrl(message.audioUrl),
+            downloadUrl: isTelegramUrl(message.audioUrl) ? "" : mediaUrl(message.audioUrl),
           })));
         }
       })
