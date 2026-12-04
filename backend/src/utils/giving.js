@@ -6,6 +6,7 @@ function accountFrom(details) {
     accountName: details.accountName,
     accountNumber: details.accountNumber,
     currency: details.currency,
+    logoUrl: details.logoUrl || "",
   };
 }
 

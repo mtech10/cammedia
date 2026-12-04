@@ -30,7 +30,10 @@ export default function LocationSection() {
       ) : error ? (
         <p role="alert" className="mt-5 text-center text-sm text-red-400">Church locations could not be loaded.</p>
       ) : locations.length ? (
-        <div className="mt-5 grid gap-5 lg:grid-cols-2">
+        <div
+          className="mt-5 grid gap-5"
+          style={{ gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 24rem), 1fr))" }}
+        >
           {locations.map((location) => {
             const mapQuery = encodeURIComponent(location.address);
             const directionsUrl = location.mapUrl || `https://www.google.com/maps/search/?api=1&query=${mapQuery}`;

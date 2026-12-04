@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Building2, Check, Copy } from "lucide-react";
 import BrandLogo from "./BrandLogo";
-import { api } from "../services/api";
+import { api, mediaUrl } from "../services/api";
 
 export default function GivingInformation() {
   const [giving, setGiving] = useState(null);
@@ -68,7 +68,9 @@ export default function GivingInformation() {
           <div className="space-y-4 p-5">
             {accounts.map((account, index) => (
               <div key={`${account.bankName}-${account.accountNumber}-${index}`} className="flex items-center gap-4 rounded-xl border border-brand-border bg-brand-surface p-4">
-                {account.bankName?.trim().toLowerCase() === "access bank" ? (
+                {account.logoUrl ? (
+                  <img src={mediaUrl(account.logoUrl)} alt={`${account.bankName} logo`} className="h-10 w-10 shrink-0 rounded-full border border-brand-border bg-white p-1.5 object-contain" />
+                ) : account.bankName?.trim().toLowerCase() === "access bank" ? (
                   <img src="/images/brand/access-bank.ico" alt="Access Bank logo" className="h-10 w-10 shrink-0 rounded-full bg-white p-1.5 object-contain" />
                 ) : (
                   <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-brand-primary/10 text-brand-primary">

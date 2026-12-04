@@ -7,6 +7,7 @@ function Modal({
   children,
   size = "md",
   closeOnOverlay = true,
+  hideScrollbar = false,
 }) {
   const sizes = {
     sm: "max-w-sm",
@@ -53,13 +54,7 @@ function Modal({
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-title"
-        className={`
-          relative w-full ${sizes[size] || sizes.md}
-          max-h-[85vh] overflow-y-auto
-          rounded-2xl border border-brand-border
-          bg-brand-surface shadow-2xl
-          animate-in fade-in zoom-in-95 duration-200
-        `}
+        className={`relative w-full ${sizes[size] || sizes.md} max-h-[85vh] overflow-y-auto rounded-2xl border border-brand-border bg-brand-surface shadow-2xl animate-in fade-in zoom-in-95 duration-200 ${hideScrollbar ? "hide-scrollbar" : ""}`}
       >
         <div className="flex items-center justify-between border-b border-brand-border px-5 py-4">
           <h2

@@ -48,7 +48,11 @@ crud(Event, "events");
 crud(Location, "locations");
 
 router.post("/media/:kind", (req, res, next) => {
-  const resource = req.params.kind === "event-thumbnail" ? "events" : "messages";
+  const resource = req.params.kind === "event-thumbnail"
+    ? "events"
+    : req.params.kind === "giving-logo"
+      ? "giving"
+      : "messages";
   authorize(resource)(req, res, next);
 }, uploadMedia, (req, res) => {
   if (!req.file) {
@@ -104,7 +108,10 @@ router.put("/giving-settings", authorize("giving"), activity("update", "giving")
       hasText(account.bankName) && account.bankName.trim().length <= 120 &&
       hasText(account.accountName) && account.accountName.trim().length <= 120 &&
       hasText(account.accountNumber) && account.accountNumber.trim().length <= 50 &&
-      hasText(account.currency) && /^[A-Z]{3}$/i.test(account.currency.trim())
+      hasText(account.currency) && /^[A-Z]{3}$/i.test(account.currency.trim()) &&
+      (account.logoUrl === undefined ||
+        (typeof account.logoUrl === "string" &&
+          (!account.logoUrl.trim() || /^\/uploads\/images\/[0-9a-f-]{36}\.(?:jpg|png|webp|gif)$/i.test(account.logoUrl.trim()))))
     );
     const validChannels = Array.isArray(approvedChannels) &&
       approvedChannels.length <= 10 &&
@@ -119,6 +126,7 @@ router.put("/giving-settings", authorize("giving"), activity("update", "giving")
       accountName: account.accountName.trim(),
       accountNumber: account.accountNumber.trim(),
       currency: account.currency.trim().toUpperCase(),
+      logoUrl: account.logoUrl?.trim() || "",
     }));
     const primaryAccount = normalizedAccounts[0];
     const data = {

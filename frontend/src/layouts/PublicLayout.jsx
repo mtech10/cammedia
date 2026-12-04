@@ -124,6 +124,7 @@ export default function PublicLayout() {
                 : "About Champions Arising Ministry"
         }
         size="lg"
+        hideScrollbar={modal === "giving"}
       >
         {modal === "giving" ? (
           <GivingInformation />
