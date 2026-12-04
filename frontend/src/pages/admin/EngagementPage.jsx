@@ -1,8 +1,23 @@
 import { useCallback, useEffect, useState } from "react";
+import { Download } from "lucide-react";
 import { api } from "../../services/api";
+import Button from "../../ui/Button";
 import Card from "../../ui/Card";
 
-const statuses = ["new", "in_progress", "completed"];
+function sentenceCase(value) {
+  const text = String(value ?? "")
+    .replace(/([a-z])([A-Z])/g, "$1 $2")
+    .replace(/[_-]+/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : text;
+}
+
+function csvCell(value) {
+  const text = value == null ? "" : String(value);
+  const safeText = /^[\t\r ]*[=+\-@]/.test(text) ? `'${text}` : text;
+  return `"${safeText.replace(/"/g, '""')}"`;
+}
 
 export default function EngagementPage({ type }) {
   const isPrayer = type === "prayer";
@@ -10,11 +25,11 @@ export default function EngagementPage({ type }) {
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
-  const [savingId, setSavingId] = useState("");
 
   const fetchItems = useCallback(async () => {
     const result = await api(`/admin/engagement?type=${type}`);
-    return result.data || [];
+    return (result.data || []).sort((first, second) =>
+      new Date(second.createdAt).getTime() - new Date(first.createdAt).getTime());
   }, [type]);
 
   useEffect(() => {
@@ -28,27 +43,51 @@ export default function EngagementPage({ type }) {
     };
   }, [fetchItems]);
 
-  const updateStatus = async (item, status) => {
-    setSavingId(item._id);
-    setError("");
-    try {
-      const { data } = await api(`/admin/engagement/${item._id}`, {
-        method: "PUT",
-        body: JSON.stringify({ status }),
-      });
-      setItems((current) => current.map((entry) => entry._id === data._id ? data : entry));
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setSavingId("");
-    }
+  const downloadCsv = () => {
+    const headers = [
+      "Name",
+      "Email",
+      "Phone",
+      "Location",
+      "Relationship status",
+      "Gender",
+      "Willing to join",
+      "Received at",
+    ];
+    const rows = items.map((item) => {
+      const details = item.visitorDetails || {};
+      return [
+        item.name,
+        item.email,
+        item.phone,
+        details.location,
+        sentenceCase(details.relationshipStatus),
+        sentenceCase(details.gender),
+        sentenceCase(details.willingToJoin),
+        item.createdAt ? new Date(item.createdAt).toISOString() : "",
+      ];
+    });
+    const csv = `\uFEFF${[headers, ...rows].map((row) => row.map(csvCell).join(",")).join("\r\n")}`;
+    const url = URL.createObjectURL(new Blob([csv], { type: "text/csv;charset=utf-8" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = `first-time-visitors-${new Date().toISOString().slice(0, 10)}.csv`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    window.setTimeout(() => URL.revokeObjectURL(url), 0);
   };
 
   return (
     <div className="mx-auto max-w-5xl">
-      <p className="text-xs font-bold uppercase tracking-widest text-brand-primary">Church engagement</p>
-      <h1 className="mt-2 text-3xl font-bold">{heading}</h1>
-      <p className="mt-2 text-sm text-brand-muted">{isPrayer ? "Review and follow up on submitted prayer requests." : "Review first-time visitor submissions and follow up with guests."}</p>
+      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div>
+          <p className="text-xs font-bold uppercase tracking-widest text-brand-primary">Church engagement</p>
+          <h1 className="mt-2 text-3xl font-bold">{heading}</h1>
+          <p className="mt-2 text-sm text-brand-muted">{isPrayer ? "Prayer requests, sorted newest first." : "First-time visitor submissions, sorted newest first."}</p>
+        </div>
+        {!isPrayer && <Button type="button" variant="secondary" onClick={downloadCsv} disabled={loading || items.length === 0}><Download className="h-4 w-4" />Download CSV</Button>}
+      </div>
       {error && <p role="alert" className="mt-5 text-sm text-red-400">{error}</p>}
       {loading ? <p className="mt-6 text-brand-muted">Loading submissions...</p> : items.length ? (
         <div className="mt-6 space-y-4">
@@ -67,20 +106,14 @@ export default function EngagementPage({ type }) {
                     <dl className="mt-4 grid gap-2 text-sm sm:grid-cols-2">
                       {Object.entries(item.visitorDetails || {}).map(([key, value]) => (
                         <div key={key}>
-                          <dt className="text-xs capitalize text-brand-muted">{key.replace(/([A-Z])/g, " $1")}</dt>
-                          <dd className="font-medium">{String(value)}</dd>
+                          <dt className="text-xs text-brand-muted">{sentenceCase(key)}</dt>
+                          <dd className="font-medium">{sentenceCase(value)}</dd>
                         </div>
                       ))}
                     </dl>
                   )}
                   <p className="mt-4 text-xs text-brand-muted">Received {new Date(item.createdAt).toLocaleString()}</p>
                 </div>
-                <label className="shrink-0 text-sm font-semibold">
-                  Follow-up status
-                  <select value={item.status} disabled={savingId === item._id} onChange={(event) => updateStatus(item, event.target.value)} className="mt-2 block rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 capitalize">
-                    {statuses.map((status) => <option key={status} value={status}>{status.replace("_", " ")}</option>)}
-                  </select>
-                </label>
               </div>
             </Card>
           ))}
