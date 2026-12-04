@@ -81,7 +81,7 @@ export default function PublicLayout() {
           <div>
             <BrandLogo className="-ml-[11px] h-16 w-60 object-left" />
             <p className="mt-4 font-semibold text-brand-white">Champions Arising Ministry</p>
-            <p className="mt-2 font-medium">Institute Of Church And Society, Samonda, Ibadan, Oyo State.</p>
+            <p className="mt-2 font-medium">Find our locations and service times on the homepage.</p>
           </div>
           <div>
             <h2 className="font-bold text-brand-white">Connect with us</h2>

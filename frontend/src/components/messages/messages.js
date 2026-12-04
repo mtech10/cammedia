@@ -21,4 +21,12 @@ export const messages = [
     flyer: "/images/messages/message-3.jpg",
     audioUrl: null,
   },
+  {
+    id: 4,
+    title: "The Power of Insight",
+    preacher: "Pastor John Babatunde",
+    flyer: "/images/messages/message-1.jpg",
+    audioUrl: "/audio/messages/message-1.mp3",
+    downloadUrl: "/audio/messages/message-1.mp3",
+  },
 ];

@@ -3,21 +3,29 @@ import Card from "../../ui/Card";
 import Button from "../../ui/Button";
 import { api } from "../../services/api";
 
-const emptyForm = {
+const emptyAccount = {
   bankName: "",
   accountName: "",
   accountNumber: "",
   currency: "NGN",
+};
+
+const emptyForm = {
+  accounts: [{ ...emptyAccount }],
   instructions: "",
   approvedChannels: "",
 };
 
 function toForm(data) {
   return {
-    bankName: data.bankName || "",
-    accountName: data.accountName || "",
-    accountNumber: data.accountNumber || "",
-    currency: data.currency || "NGN",
+    accounts: data.accounts?.length
+      ? data.accounts.map((account) => ({ ...account }))
+      : [{
+        bankName: data.bankName || "",
+        accountName: data.accountName || "",
+        accountNumber: data.accountNumber || "",
+        currency: data.currency || "NGN",
+      }],
     instructions: data.instructions || "",
     approvedChannels: (data.approvedChannels || []).join("\n"),
   };
@@ -51,6 +59,14 @@ export default function GivingPage() {
     setForm((current) => ({ ...current, [event.target.name]: event.target.value }));
   };
 
+  const updateAccount = (index, field, value) => {
+    setForm((current) => ({
+      ...current,
+      accounts: current.accounts.map((account, accountIndex) =>
+        accountIndex === index ? { ...account, [field]: value } : account),
+    }));
+  };
+
   const submit = async (event) => {
     event.preventDefault();
     setSaving(true);
@@ -62,6 +78,7 @@ export default function GivingPage() {
         method: "PUT",
         body: JSON.stringify({
           ...form,
+          accounts: form.accounts,
           approvedChannels: form.approvedChannels
             .split(/\r?\n/)
             .map((channel) => channel.trim())
@@ -91,52 +108,52 @@ export default function GivingPage() {
 
       <Card className="mt-6">
         <form onSubmit={submit} className="grid gap-4 sm:grid-cols-2">
-          <label className="block text-sm font-semibold">
-            Bank name *
-            <input
-              required
-              maxLength={120}
-              name="bankName"
-              value={form.bankName}
-              onChange={update}
-              className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary"
-            />
-          </label>
-          <label className="block text-sm font-semibold">
-            Currency code *
-            <input
-              required
-              pattern="[A-Za-z]{3}"
-              maxLength={3}
-              name="currency"
-              value={form.currency}
-              onChange={update}
-              placeholder="NGN"
-              className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary"
-            />
-          </label>
-          <label className="block text-sm font-semibold sm:col-span-2">
-            Account name *
-            <input
-              required
-              maxLength={120}
-              name="accountName"
-              value={form.accountName}
-              onChange={update}
-              className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary"
-            />
-          </label>
-          <label className="block text-sm font-semibold sm:col-span-2">
-            Account number *
-            <input
-              required
-              maxLength={50}
-              name="accountNumber"
-              value={form.accountNumber}
-              onChange={update}
-              className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary"
-            />
-          </label>
+          <div className="space-y-4 sm:col-span-2">
+            <div className="flex items-center justify-between gap-3">
+              <h2 className="font-bold">Bank accounts</h2>
+              <Button
+                type="button"
+                variant="secondary"
+                size="sm"
+                disabled={form.accounts.length >= 10}
+                onClick={() => setForm((current) => ({ ...current, accounts: [...current.accounts, { ...emptyAccount }] }))}
+              >
+                Add account
+              </Button>
+            </div>
+            {form.accounts.map((account, index) => (
+              <Card key={index} className="grid gap-4 sm:grid-cols-2">
+                <div className="flex items-center justify-between gap-3 sm:col-span-2">
+                  <h3 className="text-sm font-bold">Account {index + 1}</h3>
+                  {form.accounts.length > 1 && (
+                    <Button type="button" variant="secondary" size="sm" onClick={() => setForm((current) => ({
+                      ...current,
+                      accounts: current.accounts.filter((_, accountIndex) => accountIndex !== index),
+                    }))}>
+                      Remove
+                    </Button>
+                  )}
+                </div>
+                <label className="block text-sm font-semibold">
+                  Bank name *
+                  <input required maxLength={120} value={account.bankName} onChange={(event) => updateAccount(index, "bankName", event.target.value)} className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary" />
+                </label>
+                <label className="block text-sm font-semibold">
+                  Currency code *
+                  <input required pattern="[A-Za-z]{3}" maxLength={3} value={account.currency} onChange={(event) => updateAccount(index, "currency", event.target.value)} placeholder="NGN" className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary" />
+                </label>
+                <label className="block text-sm font-semibold sm:col-span-2">
+                  Account name *
+                  <input required maxLength={120} value={account.accountName} onChange={(event) => updateAccount(index, "accountName", event.target.value)} className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary" />
+                </label>
+                <label className="block text-sm font-semibold sm:col-span-2">
+                  Account number *
+                  <input required maxLength={50} value={account.accountNumber} onChange={(event) => updateAccount(index, "accountNumber", event.target.value)} className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary" />
+                </label>
+              </Card>
+            ))}
+            <p className="text-xs text-brand-muted">Add up to 10 accounts. Each published account will be shown on the giving page.</p>
+          </div>
           <label className="block text-sm font-semibold sm:col-span-2">
             Giving instructions
             <textarea

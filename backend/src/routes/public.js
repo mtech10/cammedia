@@ -6,7 +6,7 @@ const Location = require("../models/Location");
 const Giving = require("../models/Giving");
 const Engagement = require("../models/Engagement");
 const Setting = require("../models/Setting");
-const givingDefaults = require("../config/givingDefaults");
+const { normalizeGiving } = require("../utils/giving");
 
 const router = express.Router();
 
@@ -30,7 +30,19 @@ router.get("/flyers", async (req, res, next) => {
   catch (error) { next(error); }
 });
 router.get("/events", async (req, res, next) => {
-  try { res.json({ success: true, data: await Event.find({ published: true, startsAt: { $gte: new Date() } }).sort({ startsAt: 1 }) }); }
+  try {
+    const now = new Date();
+    res.json({
+      success: true,
+      data: await Event.find({
+        published: true,
+        $or: [
+          { startsAt: { $gte: now } },
+          { startsAt: { $lte: now }, endsAt: { $gte: now } },
+        ],
+      }).sort({ startsAt: 1 }),
+    });
+  }
   catch (error) { next(error); }
 });
 router.get("/locations", async (req, res, next) => {
@@ -40,10 +52,7 @@ router.get("/locations", async (req, res, next) => {
 router.get("/giving", async (req, res, next) => {
   try {
     const giving = await Giving.findOne({ active: true }).sort({ updatedAt: -1 }).lean();
-    res.json({
-      success: true,
-      data: giving || { ...givingDefaults, approvedChannels: [...givingDefaults.approvedChannels] },
-    });
+    res.json({ success: true, data: normalizeGiving(giving) });
   }
   catch (error) { next(error); }
 });

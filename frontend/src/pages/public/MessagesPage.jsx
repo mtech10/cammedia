@@ -1,18 +1,21 @@
 import { useMemo, useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { Filter, Search } from "lucide-react";
 import MessageCard from "../../components/messages/MessageCard";
-import { messages } from "../../components/messages/messages";
+import usePublicMessages from "../../hooks/usePublicMessages";
 
 export default function MessagesPage() {
-  const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
-  const [showSearch, setShowSearch] = useState(false);
+  const [searchParams, setSearchParams] = useSearchParams();
+  const search = searchParams.get("q") || "";
+  const [showSearch, setShowSearch] = useState(Boolean(search));
+  const { messages, loading, error } = usePublicMessages();
   const pageSize = 12;
 
   const filtered = useMemo(
     () => messages.filter((item) =>
-      `${item.title} ${item.preacher}`.toLowerCase().includes(search.toLowerCase())),
-    [search],
+      `${item.title} ${item.preacher} ${item.topic || ""}`.toLowerCase().includes(search.toLowerCase())),
+    [messages, search],
   );
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -23,10 +26,15 @@ export default function MessagesPage() {
 
   const toggleSearch = () => {
     if (showSearch) {
-      setSearch("");
+      setSearchParams({}, { replace: true });
       setPage(1);
     }
     setShowSearch(!showSearch);
+  };
+
+  const updateSearch = (value) => {
+    setSearchParams(value ? { q: value } : {}, { replace: true });
+    setPage(1);
   };
 
   return (
@@ -50,17 +58,18 @@ export default function MessagesPage() {
           <input
             autoFocus
             value={search}
-            onChange={(event) => {
-              setSearch(event.target.value);
-              setPage(1);
-            }}
+            onChange={(event) => updateSearch(event.target.value)}
             placeholder="Search title or preacher"
             className="w-full rounded-xl border border-brand-border bg-brand-card py-3 pl-10 pr-4 outline-none focus:border-brand-primary"
           />
         </div>
       )}
 
-      {pageItems.length ? (
+      {loading ? (
+        <p role="status" className="mt-5 text-brand-muted">Loading messages...</p>
+      ) : error ? (
+        <p role="alert" className="mt-5 text-red-400">Messages could not be loaded.</p>
+      ) : pageItems.length ? (
         <>
           <div className="mt-5 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4">
             {pageItems.map((message) => (

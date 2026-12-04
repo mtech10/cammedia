@@ -10,6 +10,11 @@ import DashboardPage from "./pages/admin/DashboardPage";
 import AdminPage from "./pages/admin/AdminPage";
 import EventsPage from "./pages/admin/EventsPage";
 import GivingPage from "./pages/admin/GivingPage";
+import MessagesAdminPage from "./pages/admin/MessagesAdminPage";
+import LocationsAdminPage from "./pages/admin/LocationsAdminPage";
+import EngagementPage from "./pages/admin/EngagementPage";
+import AdministratorsPage from "./pages/admin/AdministratorsPage";
+import SettingsPage from "./pages/admin/SettingsPage";
 
 function App() {
   const [isLoading, setIsLoading] = useState(true);
@@ -29,8 +34,14 @@ function App() {
         <Route path="admin/login" element={<LoginPage />} />
         <Route path="admin" element={<AdminLayout />}>
           <Route index element={<DashboardPage />} />
+          <Route path="messages" element={<MessagesAdminPage />} />
           <Route path="events" element={<EventsPage />} />
           <Route path="giving" element={<GivingPage />} />
+          <Route path="locations" element={<LocationsAdminPage />} />
+          <Route path="prayer-requests" element={<EngagementPage type="prayer" />} />
+          <Route path="visitors" element={<EngagementPage type="visitor" />} />
+          <Route path="admins" element={<AdministratorsPage />} />
+          <Route path="settings" element={<SettingsPage />} />
           <Route path=":section" element={<AdminPage />} />
         </Route>
         <Route path="*" element={<Navigate to="/" replace />} />

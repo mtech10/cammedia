@@ -14,6 +14,15 @@ const eventSchema = new mongoose.Schema({
       message: "Livestream URL must be a YouTube link",
     },
   },
+  telegramLiveUrl: {
+    type: String,
+    trim: true,
+    default: "",
+    validate: {
+      validator: (value) => !value || /^https?:\/\/(?:www\.)?(?:t\.me|telegram\.me)\//i.test(value),
+      message: "Telegram livestream URL must be a Telegram link",
+    },
+  },
   published: { type: Boolean, default: true },
 }, { timestamps: true });
 module.exports = mongoose.model("Event", eventSchema);

@@ -7,9 +7,11 @@ import { api } from "../../services/api";
 const emptyForm = {
   title: "",
   startsAt: "",
+  endsAt: "",
   location: "",
   description: "",
   livestreamUrl: "",
+  telegramLiveUrl: "",
 };
 
 function toLocalDateTime(value) {
@@ -67,6 +69,7 @@ export default function EventsPage() {
     const payload = {
       ...form,
       startsAt: new Date(form.startsAt).toISOString(),
+      endsAt: form.endsAt ? new Date(form.endsAt).toISOString() : null,
     };
 
     try {
@@ -89,9 +92,11 @@ export default function EventsPage() {
     setForm({
       title: service.title || "",
       startsAt: toLocalDateTime(service.startsAt),
+      endsAt: toLocalDateTime(service.endsAt),
       location: service.location || "",
       description: service.description || "",
       livestreamUrl: service.livestreamUrl || "",
+      telegramLiveUrl: service.telegramLiveUrl || "",
     });
     setEditingId(service._id);
     setError("");
@@ -116,7 +121,7 @@ export default function EventsPage() {
       <p className="text-xs font-bold uppercase tracking-widest text-brand-primary">Programme management</p>
       <h1 className="mt-2 text-3xl font-bold">Services &amp; Livestreams</h1>
       <p className="mt-2 text-sm font-medium text-brand-muted">
-        Add a YouTube video/live link for each service. Published services with a valid video link appear in Watch Live on the homepage.
+        Add a YouTube video stream and/or a Telegram audio link. Published services with a stream appear in Watch Live on the homepage.
       </p>
 
       <Card className="mt-6">
@@ -143,6 +148,15 @@ export default function EventsPage() {
             />
           </label>
           <label className="block text-sm font-semibold">
+            Ends at
+            <input
+              type="datetime-local"
+              value={form.endsAt}
+              onChange={(event) => setForm({ ...form, endsAt: event.target.value })}
+              className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary"
+            />
+          </label>
+          <label className="block text-sm font-semibold">
             Location
             <input
               value={form.location}
@@ -161,6 +175,19 @@ export default function EventsPage() {
             />
             <span className="mt-1 block text-xs font-medium text-brand-muted">
               Paste a YouTube watch, live, or youtu.be video link for in-page playback.
+            </span>
+          </label>
+          <label className="block text-sm font-semibold sm:col-span-2">
+            Telegram live audio link
+            <input
+              type="url"
+              placeholder="https://t.me/yourchannel"
+              value={form.telegramLiveUrl}
+              onChange={(event) => setForm({ ...form, telegramLiveUrl: event.target.value })}
+              className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary"
+            />
+            <span className="mt-1 block text-xs font-medium text-brand-muted">
+              Add a public Telegram channel or group link. Visitors can open it in Telegram to listen.
             </span>
           </label>
           <label className="block text-sm font-semibold sm:col-span-2">
@@ -195,10 +222,9 @@ export default function EventsPage() {
                     <CalendarDays className="h-4 w-4 shrink-0" />
                     {new Date(service.startsAt).toLocaleString()}
                   </p>
-                  <p className="mt-1 flex items-center gap-2 truncate text-xs font-medium text-brand-muted">
-                    <Radio className="h-4 w-4 shrink-0" />
-                    {service.livestreamUrl || "No livestream link added"}
-                  </p>
+                  {service.livestreamUrl && <p className="mt-1 flex items-center gap-2 truncate text-xs font-medium text-brand-muted"><Radio className="h-4 w-4 shrink-0" />YouTube: {service.livestreamUrl}</p>}
+                  {service.telegramLiveUrl && <p className="mt-1 flex items-center gap-2 truncate text-xs font-medium text-brand-muted"><Radio className="h-4 w-4 shrink-0" />Telegram: {service.telegramLiveUrl}</p>}
+                  {!service.livestreamUrl && !service.telegramLiveUrl && <p className="mt-1 text-xs font-medium text-brand-muted">No livestream link added</p>}
                 </div>
                 <div className="flex shrink-0 gap-2">
                   <Button type="button" variant="secondary" size="sm" onClick={() => editEvent(service)}><Pencil className="h-4 w-4" />Edit</Button>

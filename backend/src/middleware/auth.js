@@ -5,7 +5,7 @@ const env = require("../config/env");
 const rolePermissions = {
   super_admin: ["*"],
   media_admin: ["messages", "settings"],
-  programme_admin: ["flyers", "events"],
+  programme_admin: ["events"],
   content_editor: ["settings", "giving", "locations", "books"],
   engagement_admin: ["engagement"],
 };

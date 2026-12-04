@@ -34,9 +34,10 @@ export default function WatchLiveSection() {
   const [serviceEvents, setServiceEvents] = useState([]);
   const [eventsError, setEventsError] = useState("");
   const [showLivePlayer, setShowLivePlayer] = useState(false);
-  const liveEvent = serviceEvents.find((event) => event.livestreamUrl);
+  const liveEvent = serviceEvents.find((event) => event.livestreamUrl || event.telegramLiveUrl);
   const embedUrl = getYouTubeEmbedUrl(liveEvent?.livestreamUrl);
-  const youtubeUrl = liveEvent?.livestreamUrl || YOUTUBE_CHANNEL_URL;
+  const youtubeUrl = liveEvent?.livestreamUrl;
+  const telegramUrl = liveEvent?.telegramLiveUrl;
 
   useEffect(() => {
     let active = true;
@@ -102,19 +103,26 @@ export default function WatchLiveSection() {
           </div>
         )}
         <div className="flex flex-wrap justify-center gap-3 border-t border-brand-border p-4">
-          <Button
-            onClick={() => setShowLivePlayer((visible) => !visible)}
-            disabled={!embedUrl}
-          >
-            <Play className="h-4 w-4 fill-current" />
-            {showLivePlayer ? "Close Player" : "Watch Live"}
-          </Button>
-          <a href={youtubeUrl} target="_blank" rel="noreferrer">
-            <Button variant="secondary">
-              <ExternalLink className="h-4 w-4" />
-              Open YouTube
+          {embedUrl && (
+            <Button onClick={() => setShowLivePlayer((visible) => !visible)}>
+              <Play className="h-4 w-4 fill-current" />
+              {showLivePlayer ? "Close YouTube Player" : "Watch on YouTube"}
             </Button>
-          </a>
+          )}
+          {youtubeUrl ? (
+            <a href={youtubeUrl} target="_blank" rel="noreferrer">
+              <Button variant="secondary"><ExternalLink className="h-4 w-4" />Open YouTube</Button>
+            </a>
+          ) : !telegramUrl ? (
+            <a href={YOUTUBE_CHANNEL_URL} target="_blank" rel="noreferrer">
+              <Button variant="secondary"><ExternalLink className="h-4 w-4" />Open YouTube</Button>
+            </a>
+          ) : null}
+          {telegramUrl && (
+            <a href={telegramUrl} target="_blank" rel="noreferrer">
+              <Button variant="secondary"><ExternalLink className="h-4 w-4" />Listen on Telegram</Button>
+            </a>
+          )}
         </div>
       </div>
     </section>

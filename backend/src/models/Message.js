@@ -5,8 +5,22 @@ const messageSchema = new mongoose.Schema({
   preacher: { type: String, required: true, trim: true },
   description: { type: String, default: "" },
   preachedAt: { type: Date },
-  coverUrl: { type: String, default: "" },
-  audioUrl: { type: String, default: "" },
+  coverUrl: {
+    type: String,
+    default: "",
+    validate: {
+      validator: (value) => !value || /^https:\/\/\S+$/i.test(value),
+      message: "Flyer URL must use HTTPS",
+    },
+  },
+  audioUrl: {
+    type: String,
+    default: "",
+    validate: {
+      validator: (value) => !value || /^https:\/\/\S+$/i.test(value),
+      message: "Audio URL must use HTTPS",
+    },
+  },
   featured: { type: Boolean, default: false },
   published: { type: Boolean, default: true },
   topic: { type: String, default: "" },

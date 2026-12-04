@@ -37,12 +37,16 @@ function MessageCard({
       <article
         className={`flex min-w-0 items-center gap-2 rounded-2xl border border-brand-border bg-brand-card p-2 shadow-sm sm:gap-2.5 ${className}`}
       >
-        <img
-          src={flyer}
-          alt={`${title} sermon flyer`}
-          loading="lazy"
-          className="h-14 w-14 shrink-0 rounded-xl object-cover sm:h-14 sm:w-14"
-        />
+        {flyer ? (
+          <img
+            src={flyer}
+            alt={`${title} sermon flyer`}
+            loading="lazy"
+            className="h-14 w-14 shrink-0 rounded-xl object-cover sm:h-14 sm:w-14"
+          />
+        ) : (
+          <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-brand-surface text-[10px] text-brand-muted">No flyer</div>
+        )}
         <div className="min-w-0 flex-1">
           <h2
             className="truncate text-sm font-bold uppercase text-brand-white"
@@ -51,13 +55,13 @@ function MessageCard({
             {title}
           </h2>
           <p className="mt-1 truncate text-xs text-brand-muted">{preacher}</p>
-          <div className="mt-2 flex flex-nowrap gap-1">
+          <div className="mt-2 flex flex-nowrap gap-3">
             <button
               type="button"
               onClick={handlePlay}
               disabled={!audioUrl}
               aria-label={`${currentlyPlaying ? "Pause" : "Play"} ${title}`}
-              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-brand-primary px-2 py-1.5 text-[11px] font-semibold text-black transition hover:bg-brand-primary-light disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-brand-primary px-1 py-1 text-[11px] font-semibold text-black transition hover:bg-brand-primary-light disabled:cursor-not-allowed disabled:opacity-50"
             >
               {currentlyPlaying ? (
                 <Pause className="h-3 w-3 fill-current" />
@@ -86,16 +90,20 @@ function MessageCard({
   return (
     <article className={`group min-w-0 ${className}`}>
       <div className="relative aspect-square overflow-hidden rounded-2xl bg-brand-card">
-        <img
-          src={flyer}
-          alt={`${title} sermon flyer`}
-          loading="lazy"
-          className="
+        {flyer ? (
+          <img
+            src={flyer}
+            alt={`${title} sermon flyer`}
+            loading="lazy"
+            className="
             h-full w-full object-cover
             transition-transform duration-500 ease-out
             group-hover:scale-105
           "
-        />
+          />
+        ) : (
+          <div className="flex h-full w-full items-center justify-center bg-brand-card text-sm text-brand-muted">No flyer image</div>
+        )}
 
         {downloadUrl && (
           <a

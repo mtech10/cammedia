@@ -2,14 +2,13 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const Admin = require("../models/Admin");
 const Message = require("../models/Message");
-const Flyer = require("../models/Flyer");
 const Event = require("../models/Event");
 const Location = require("../models/Location");
 const Giving = require("../models/Giving");
 const Engagement = require("../models/Engagement");
 const ActivityLog = require("../models/ActivityLog");
 const Setting = require("../models/Setting");
-const givingDefaults = require("../config/givingDefaults");
+const { normalizeGiving } = require("../utils/giving");
 const { authenticate, authorize } = require("../middleware/auth");
 const activity = require("../middleware/activity");
 
@@ -44,44 +43,68 @@ async function crud(Model, resource) {
 }
 
 crud(Message, "messages");
-crud(Flyer, "flyers");
 crud(Event, "events");
 crud(Location, "locations");
+
+router.get("/overview", async (req, res, next) => {
+  try {
+    const [messages, events, locations, giving, prayerRequests, visitors, admins] = await Promise.all([
+      Message.countDocuments(),
+      Event.countDocuments(),
+      Location.countDocuments(),
+      Giving.countDocuments({ active: true }),
+      Engagement.countDocuments({ type: "prayer" }),
+      Engagement.countDocuments({ type: "visitor" }),
+      req.admin.role === "super_admin" ? Admin.countDocuments() : Promise.resolve(null),
+    ]);
+    res.json({
+      success: true,
+      data: { messages, events, locations, giving, prayerRequests, visitors, admins },
+    });
+  } catch (error) { next(error); }
+});
 
 router.get("/giving-settings", authorize("giving"), async (req, res, next) => {
   try {
     const giving = await Giving.findOne({ active: true }).sort({ updatedAt: -1 }).lean();
-    res.json({
-      success: true,
-      data: giving || { ...givingDefaults, approvedChannels: [...givingDefaults.approvedChannels] },
-    });
+    res.json({ success: true, data: normalizeGiving(giving) });
   } catch (error) { next(error); }
 });
 
 router.put("/giving-settings", authorize("giving"), activity("update", "giving"), async (req, res, next) => {
   try {
-    const { bankName, accountName, accountNumber, currency, instructions, approvedChannels } = req.body;
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      return res.status(400).json({ success: false, message: "Provide giving details" });
+    }
     const hasText = (value) => typeof value === "string" && value.trim().length > 0;
+    const accounts = Array.isArray(req.body.accounts) ? req.body.accounts : [req.body];
+    const approvedChannels = req.body.approvedChannels || [];
+    const instructions = req.body.instructions ?? "";
+    const validAccounts = accounts.length > 0 && accounts.length <= 10 && accounts.every((account) =>
+      account &&
+      hasText(account.bankName) && account.bankName.trim().length <= 120 &&
+      hasText(account.accountName) && account.accountName.trim().length <= 120 &&
+      hasText(account.accountNumber) && account.accountNumber.trim().length <= 50 &&
+      hasText(account.currency) && /^[A-Z]{3}$/i.test(account.currency.trim())
+    );
     const validChannels = Array.isArray(approvedChannels) &&
       approvedChannels.length <= 10 &&
       approvedChannels.every((channel) => hasText(channel) && channel.trim().length <= 120);
 
-    if (
-      !hasText(bankName) || bankName.trim().length > 120 ||
-      !hasText(accountName) || accountName.trim().length > 120 ||
-      !hasText(accountNumber) || accountNumber.trim().length > 50 ||
-      !hasText(currency) || !/^[A-Z]{3}$/i.test(currency.trim()) ||
-      typeof instructions !== "string" || instructions.length > 1000 ||
-      !validChannels
-    ) {
+    if (!validAccounts || typeof instructions !== "string" || instructions.length > 1000 || !validChannels) {
       return res.status(400).json({ success: false, message: "Please provide valid bank, account, currency, instruction, and payment channel details" });
     }
 
+    const normalizedAccounts = accounts.map((account) => ({
+      bankName: account.bankName.trim(),
+      accountName: account.accountName.trim(),
+      accountNumber: account.accountNumber.trim(),
+      currency: account.currency.trim().toUpperCase(),
+    }));
+    const primaryAccount = normalizedAccounts[0];
     const data = {
-      bankName: bankName.trim(),
-      accountName: accountName.trim(),
-      accountNumber: accountNumber.trim(),
-      currency: currency.trim().toUpperCase(),
+      ...primaryAccount,
+      accounts: normalizedAccounts,
       instructions: instructions.trim(),
       approvedChannels: approvedChannels.map((channel) => channel.trim()),
     };
@@ -90,12 +113,16 @@ router.put("/giving-settings", authorize("giving"), activity("update", "giving")
       { $set: data, $setOnInsert: { active: true } },
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true, sort: { updatedAt: -1 } },
     );
-    res.json({ success: true, data: giving });
+    res.json({ success: true, data: normalizeGiving(giving) });
   } catch (error) { next(error); }
 });
 
 router.get("/engagement", authorize("engagement"), async (req, res, next) => {
-  try { res.json({ success: true, data: await Engagement.find().sort({ createdAt: -1 }) }); }
+  try {
+    const filter = {};
+    if (req.query.type === "prayer" || req.query.type === "visitor") filter.type = req.query.type;
+    res.json({ success: true, data: await Engagement.find(filter).sort({ createdAt: -1 }) });
+  }
   catch (error) { next(error); }
 });
 router.put("/engagement/:id", authorize("engagement"), activity("update", "engagement"), async (req, res, next) => {
@@ -112,8 +139,19 @@ router.get("/settings", authorize("settings"), async (req, res, next) => {
 });
 router.put("/settings/:key", authorize("settings"), activity("update", "settings"), async (req, res, next) => {
   try {
-    const item = await Setting.findOneAndUpdate({ key: req.params.key }, { key: req.params.key, value: req.body.value }, { upsert: true, new: true });
+    const key = req.params.key.trim();
+    if (!key || key.length > 120 || !req.body || !Object.prototype.hasOwnProperty.call(req.body, "value")) {
+      return res.status(400).json({ success: false, message: "Provide a setting key and JSON value" });
+    }
+    const item = await Setting.findOneAndUpdate({ key }, { key, value: req.body.value }, { upsert: true, new: true, runValidators: true });
     res.json({ success: true, data: item });
+  } catch (error) { next(error); }
+});
+router.delete("/settings/:id", authorize("settings"), activity("delete", "settings"), async (req, res, next) => {
+  try {
+    const item = await Setting.findByIdAndDelete(req.params.id);
+    if (!item) return res.status(404).json({ success: false, message: "Setting not found" });
+    res.json({ success: true, message: "Setting deleted" });
   } catch (error) { next(error); }
 });
 
@@ -123,13 +161,79 @@ router.get("/admins", authorize("*"), async (req, res, next) => {
 });
 router.post("/admins", authorize("*"), activity("create", "admins"), async (req, res, next) => {
   try {
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      return res.status(400).json({ success: false, message: "Provide administrator details" });
+    }
     const { name, email, password, role } = req.body;
-    if (!["super_admin", "media_admin", "programme_admin", "content_editor", "engagement_admin"].includes(role)) {
-      return res.status(400).json({ success: false, message: "Invalid administrator role" });
+    const roles = ["super_admin", "media_admin", "programme_admin", "content_editor", "engagement_admin"];
+    if (typeof name !== "string" || !name.trim() || name.trim().length > 100 ||
+      typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
+      typeof password !== "string" || password.length < 12 ||
+      !roles.includes(role)) {
+      return res.status(400).json({ success: false, message: "Provide a name, valid email, password of at least 12 characters, and valid role" });
     }
     const passwordHash = await bcrypt.hash(password, 12);
-    const admin = await Admin.create({ name, email, passwordHash, role });
+    const admin = await Admin.create({ name: name.trim(), email: email.trim().toLowerCase(), passwordHash, role });
     res.status(201).json({ success: true, data: { id: admin._id, name: admin.name, email: admin.email, role: admin.role } });
+  } catch (error) { next(error); }
+});
+
+router.put("/admins/:id", authorize("*"), activity("update", "admins"), async (req, res, next) => {
+  try {
+    if (!req.body || typeof req.body !== "object" || Array.isArray(req.body)) {
+      return res.status(400).json({ success: false, message: "Provide administrator changes" });
+    }
+    const admin = await Admin.findById(req.params.id);
+    if (!admin) return res.status(404).json({ success: false, message: "Administrator not found" });
+
+    const roles = ["super_admin", "media_admin", "programme_admin", "content_editor", "engagement_admin"];
+    const updates = {};
+    const { name, email, role, active, password } = req.body;
+
+    if (name !== undefined) {
+      if (typeof name !== "string" || !name.trim() || name.trim().length > 100) {
+        return res.status(400).json({ success: false, message: "Name must be between 1 and 100 characters" });
+      }
+      updates.name = name.trim();
+    }
+    if (email !== undefined) {
+      if (typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
+        return res.status(400).json({ success: false, message: "Provide a valid email address" });
+      }
+      updates.email = email.trim().toLowerCase();
+    }
+    if (role !== undefined) {
+      if (!roles.includes(role)) return res.status(400).json({ success: false, message: "Invalid administrator role" });
+      updates.role = role;
+    }
+    if (active !== undefined) {
+      if (typeof active !== "boolean") return res.status(400).json({ success: false, message: "Active must be true or false" });
+      updates.active = active;
+    }
+    if (password !== undefined && password !== "") {
+      if (typeof password !== "string" || password.length < 12) {
+        return res.status(400).json({ success: false, message: "Password must be at least 12 characters" });
+      }
+      updates.passwordHash = await bcrypt.hash(password, 12);
+    }
+    if (Object.keys(updates).length === 0) {
+      return res.status(400).json({ success: false, message: "No administrator changes were provided" });
+    }
+
+    const nextRole = updates.role || admin.role;
+    const nextActive = updates.active === undefined ? admin.active : updates.active;
+    if (admin.role === "super_admin" && admin.active && (nextRole !== "super_admin" || !nextActive)) {
+      const activeSuperAdmins = await Admin.countDocuments({ role: "super_admin", active: true });
+      if (activeSuperAdmins <= 1) {
+        return res.status(400).json({ success: false, message: "At least one active super admin must remain" });
+      }
+    }
+
+    const updatedAdmin = await Admin.findByIdAndUpdate(req.params.id, { $set: updates }, { new: true, runValidators: true });
+    res.json({
+      success: true,
+      data: { id: updatedAdmin._id, name: updatedAdmin.name, email: updatedAdmin.email, role: updatedAdmin.role, active: updatedAdmin.active },
+    });
   } catch (error) { next(error); }
 });
 

@@ -1,15 +1,17 @@
+import { useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Outlet } from "react-router-dom";
-import { LayoutDashboard, Image, CalendarDays, Radio, MapPin, CreditCard, HeartHandshake, Settings, Users, ScrollText, LogOut } from "lucide-react";
+import { LayoutDashboard, BookOpen, Radio, MapPin, CreditCard, HeartHandshake, UserRound, Settings, Users, ScrollText, LogOut } from "lucide-react";
 import BrandLogo from "../ui/BrandLogo";
+import { api } from "../services/api";
 
 const links = [
   ["Overview", "", LayoutDashboard],
-  ["Messages", "messages", Image],
-  ["Programme Flyers", "flyers", CalendarDays],
+  ["Messages", "messages", BookOpen],
   ["Services & Livestreams", "events", Radio],
   ["Giving Details", "giving", CreditCard],
   ["Church Locations", "locations", MapPin],
-  ["Prayer & Visitors", "engagement", HeartHandshake],
+  ["Prayer Requests", "prayer-requests", HeartHandshake],
+  ["First-Time Visitors", "visitors", UserRound],
   ["Website Settings", "settings", Settings],
   ["Administrators", "admins", Users],
   ["Activity Log", "activity", ScrollText],
@@ -17,7 +19,33 @@ const links = [
 
 export default function AdminLayout() {
   const token = localStorage.getItem("cam_token");
+  const [role, setRole] = useState("");
+
+  useEffect(() => {
+    if (!token) return undefined;
+    let active = true;
+    api("/auth/me")
+      .then(({ data }) => active && setRole(data.role))
+      .catch(() => {
+        localStorage.removeItem("cam_token");
+        window.location.assign("/admin/login");
+      });
+    return () => {
+      active = false;
+    };
+  }, [token]);
+
   if (!token) return <Navigate to="/admin/login" replace />;
+
+  const permissions = {
+    media_admin: ["messages", "settings"],
+    programme_admin: ["events"],
+    content_editor: ["giving", "locations", "settings"],
+    engagement_admin: ["prayer-requests", "visitors"],
+  };
+  const visibleLinks = role === "super_admin"
+    ? links
+    : links.filter(([, section]) => !section || (permissions[role] || []).includes(section));
 
   const logout = () => {
     localStorage.removeItem("cam_token");
@@ -29,7 +57,7 @@ export default function AdminLayout() {
       <aside className="border-b border-brand-border bg-brand-surface px-4 py-5 md:min-h-screen md:border-b-0 md:border-r">
         <Link to="/" className="block"><BrandLogo className="h-12 w-48" /></Link>
         <nav className="mt-6 flex gap-2 overflow-x-auto md:flex-col">
-          {links.map(([label, section, Icon]) => (
+          {visibleLinks.map(([label, section, Icon]) => (
             <NavLink key={section} to={section ? `/admin/${section}` : "/admin"} end={!section} className={({ isActive }) => `flex shrink-0 items-center gap-3 rounded-lg px-3 py-2.5 text-sm ${isActive ? "bg-brand-primary text-black" : "text-brand-muted hover:bg-brand-card hover:text-brand-white"}`}>
               <Icon className="h-4 w-4" />{label}
             </NavLink>

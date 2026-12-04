@@ -5,12 +5,6 @@ import Card from "../../ui/Card";
 import Button from "../../ui/Button";
 
 const headings = {
-  messages: "Sermons",
-  flyers: "Flyers & Events",
-  locations: "Church Locations",
-  engagement: "Prayer Requests & Visitors",
-  settings: "Website Settings",
-  admins: "Administrators",
   activity: "Activity Log",
 };
 
