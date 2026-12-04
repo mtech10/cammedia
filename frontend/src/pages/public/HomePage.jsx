@@ -10,7 +10,7 @@ import QuickAccessSection from "../../components/home/QuickAccessSection";
 import WatchLiveSection from "../../components/home/WatchLiveSection";
 
 export default function HomePage() {
-  const { setModal } = useOutletContext();
+  const { setModal, siteConfig } = useOutletContext();
 
   return (
     <main className="pb-18">
@@ -20,7 +20,7 @@ export default function HomePage() {
       <MessageSearchSection />
       <LatestMessagesSection />
       <LiveMinistrySection />
-      <QuickAccessSection setModal={setModal} />
+      <QuickAccessSection setModal={setModal} telegramUrl={siteConfig.social.telegram} />
       <WatchLiveSection />
       <LocationSection />
     </main>

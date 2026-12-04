@@ -23,6 +23,12 @@ const allowedTypes = {
     "image/webp": "webp",
     "image/gif": "gif",
   },
+  "site-flyer": {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/gif": "gif",
+  },
   audio: {
     "audio/mpeg": "mp3",
     "audio/mp4": "m4a",
@@ -43,7 +49,7 @@ function uploadMedia(req, res, next) {
     return next(error);
   }
 
-  const isImage = kind === "image" || kind === "event-thumbnail" || kind === "giving-logo";
+  const isImage = kind === "image" || kind === "event-thumbnail" || kind === "giving-logo" || kind === "site-flyer";
   const directoryName = isImage ? "images" : "audio";
   const storage = multer.diskStorage({
     destination(req, file, callback) {

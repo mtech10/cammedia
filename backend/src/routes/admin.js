@@ -9,12 +9,15 @@ const Engagement = require("../models/Engagement");
 const ActivityLog = require("../models/ActivityLog");
 const Setting = require("../models/Setting");
 const { normalizeGiving } = require("../utils/giving");
+const { normalizeSiteConfig } = require("../utils/siteConfig");
 const { authenticate, authorize } = require("../middleware/auth");
 const { uploadMedia } = require("../middleware/mediaUpload");
 const activity = require("../middleware/activity");
+const announcementAdminRoutes = require("./announcementsAdmin");
 
 const router = express.Router();
 router.use(authenticate);
+router.use("/announcements", authorize("announcements"), announcementAdminRoutes);
 
 async function crud(Model, resource) {
   router.route(`/${resource}`)
@@ -52,6 +55,8 @@ router.post("/media/:kind", (req, res, next) => {
     ? "events"
     : req.params.kind === "giving-logo"
       ? "giving"
+      : req.params.kind === "site-flyer"
+      ? "announcements"
       : "messages";
   authorize(resource)(req, res, next);
 }, uploadMedia, (req, res) => {
@@ -160,25 +165,60 @@ router.put("/engagement/:id", authorize("engagement"), activity("update", "engag
   } catch (error) { next(error); }
 });
 
-router.get("/settings", authorize("settings"), async (req, res, next) => {
-  try { res.json({ success: true, data: await Setting.find().sort({ key: 1 }) }); }
-  catch (error) { next(error); }
-});
-router.put("/settings/:key", authorize("settings"), activity("update", "settings"), async (req, res, next) => {
+router.get("/site-config", authorize("settings"), async (req, res, next) => {
   try {
-    const key = req.params.key.trim();
-    if (!key || key.length > 120 || !req.body || !Object.prototype.hasOwnProperty.call(req.body, "value")) {
-      return res.status(400).json({ success: false, message: "Provide a setting key and JSON value" });
-    }
-    const item = await Setting.findOneAndUpdate({ key }, { key, value: req.body.value }, { upsert: true, new: true, runValidators: true });
-    res.json({ success: true, data: item });
+    const setting = await Setting.findOne({ key: "site-config" }).lean();
+    res.json({ success: true, data: normalizeSiteConfig(setting?.value) });
   } catch (error) { next(error); }
 });
-router.delete("/settings/:id", authorize("settings"), activity("delete", "settings"), async (req, res, next) => {
+
+router.put("/site-config", authorize("settings"), activity("update", "settings"), async (req, res, next) => {
   try {
-    const item = await Setting.findByIdAndDelete(req.params.id);
-    if (!item) return res.status(404).json({ success: false, message: "Setting not found" });
-    res.json({ success: true, message: "Setting deleted" });
+    const { contact, social } = req.body || {};
+    const isText = (value, maxLength) =>
+      typeof value === "string" && value.trim().length > 0 && value.trim().length <= maxLength;
+    const validUrl = (value) => {
+      if (value === "") return true;
+      if (typeof value !== "string" || value.length > 500) return false;
+      try {
+        return ["http:", "https:"].includes(new URL(value).protocol);
+      } catch {
+        return false;
+      }
+    };
+    if (
+      !contact || !isText(contact.email, 254) ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact.email.trim()) ||
+      !Array.isArray(contact.phoneNumbers) || contact.phoneNumbers.length > 5 ||
+      !contact.phoneNumbers.every((phone) => isText(phone, 40)) ||
+      !social ||
+      !["instagram", "facebook", "telegram"].every((key) => validUrl(social[key]))
+    ) {
+      return res.status(400).json({ success: false, message: "Please provide valid contact and social settings" });
+    }
+
+    const existing = await Setting.findOne({ key: "site-config" }).lean();
+    const previousValue = existing?.value && typeof existing.value === "object" && !Array.isArray(existing.value)
+      ? existing.value
+      : {};
+    const value = {
+      ...previousValue,
+      contact: {
+        email: contact.email.trim(),
+        phoneNumbers: contact.phoneNumbers.map((phone) => phone.trim()),
+      },
+      social: {
+        instagram: social.instagram.trim(),
+        facebook: social.facebook.trim(),
+        telegram: social.telegram.trim(),
+      },
+    };
+    const setting = await Setting.findOneAndUpdate(
+      { key: "site-config" },
+      { $set: { key: "site-config", value } },
+      { upsert: true, new: true, runValidators: true },
+    );
+    res.json({ success: true, data: normalizeSiteConfig(setting.value) });
   } catch (error) { next(error); }
 });
 

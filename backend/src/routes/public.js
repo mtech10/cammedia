@@ -1,14 +1,17 @@
 const express = require("express");
 const Message = require("../models/Message");
-const Flyer = require("../models/Flyer");
 const Event = require("../models/Event");
 const Location = require("../models/Location");
 const Giving = require("../models/Giving");
 const Engagement = require("../models/Engagement");
 const Setting = require("../models/Setting");
 const { normalizeGiving } = require("../utils/giving");
+const siteConfigDefaults = require("../config/siteConfigDefaults");
+const { normalizeSiteConfig } = require("../utils/siteConfig");
+const announcementPublicRoutes = require("./announcementsPublic");
 
 const router = express.Router();
+router.use(announcementPublicRoutes);
 
 router.get("/messages", async (req, res, next) => {
   try {
@@ -25,10 +28,6 @@ router.get("/messages", async (req, res, next) => {
   } catch (error) { next(error); }
 });
 
-router.get("/flyers", async (req, res, next) => {
-  try { res.json({ success: true, data: await Flyer.find({ status: "published" }).sort({ publishDate: -1 }) }); }
-  catch (error) { next(error); }
-});
 router.get("/events", async (req, res, next) => {
   try {
     const now = new Date();
@@ -56,9 +55,15 @@ router.get("/giving", async (req, res, next) => {
   }
   catch (error) { next(error); }
 });
-router.get("/settings/:key", async (req, res, next) => {
-  try { res.json({ success: true, data: await Setting.findOne({ key: req.params.key }) }); }
-  catch (error) { next(error); }
+router.get("/site-config", async (req, res, next) => {
+  try {
+    const setting = await Setting.findOne({ key: "site-config" }).lean();
+    res.json({
+      success: true,
+      data: normalizeSiteConfig(setting?.value || siteConfigDefaults),
+      version: setting?.updatedAt?.toISOString() || "default",
+    });
+  } catch (error) { next(error); }
 });
 router.post("/engagement", async (req, res, next) => {
   try {

@@ -20,7 +20,7 @@ const quickAccess = [
     description: "Join Telegram →",
     icon: Zap,
     color: "green",
-    external: "https://t.me/championsarisingministryCAM",
+    social: "telegram",
   },
   {
     label: "Giving",
@@ -117,12 +117,16 @@ function QuickAccessCard({ item, setModal }) {
   );
 }
 
-export default function QuickAccessSection({ setModal }) {
+export default function QuickAccessSection({ setModal, telegramUrl }) {
+  const items = quickAccess
+    .filter((item) => item.social !== "telegram" || telegramUrl)
+    .map((item) => item.social === "telegram" ? { ...item, external: telegramUrl } : item);
+
   return (
     <section className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
       <h2 className="mb-4 text-xl font-bold">Quick Access</h2>
       <div className="grid grid-cols-2 gap-3">
-        {quickAccess.map((item) => (
+        {items.map((item) => (
           <QuickAccessCard key={item.label} item={item} setModal={setModal} />
         ))}
       </div>

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, Navigate, NavLink, Outlet } from "react-router-dom";
-import { LayoutDashboard, BookOpen, Radio, MapPin, CreditCard, HeartHandshake, UserRound, Settings, Users, ScrollText, LogOut } from "lucide-react";
+import { LayoutDashboard, BookOpen, Radio, Megaphone, MapPin, CreditCard, HeartHandshake, UserRound, Settings, Users, ScrollText, LogOut } from "lucide-react";
 import BrandLogo from "../ui/BrandLogo";
 import { api } from "../services/api";
 
@@ -8,6 +8,7 @@ const links = [
   ["Overview", "", LayoutDashboard],
   ["Messages", "messages", BookOpen],
   ["Services & Livestreams", "events", Radio],
+  ["Announcements", "announcements", Megaphone],
   ["Giving Details", "giving", CreditCard],
   ["Church Locations", "locations", MapPin],
   ["Prayer Requests", "prayer-requests", HeartHandshake],
@@ -39,8 +40,8 @@ export default function AdminLayout() {
 
   const permissions = {
     media_admin: ["messages", "settings"],
-    programme_admin: ["events"],
-    content_editor: ["giving", "locations", "settings"],
+    programme_admin: ["events", "announcements"],
+    content_editor: ["giving", "locations", "settings", "announcements"],
     engagement_admin: ["prayer-requests", "visitors"],
   };
   const visibleLinks = role === "super_admin"

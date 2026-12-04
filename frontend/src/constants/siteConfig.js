@@ -1,0 +1,11 @@
+export const DEFAULT_SITE_CONFIG = {
+  contact: {
+    email: "championsarisingministry@gmail.com",
+    phoneNumbers: ["07031612602", "09039129485"],
+  },
+  social: {
+    instagram: "https://www.instagram.com/championsconnected?knvt=ZzY1N3RnM2Rpd3lr",
+    facebook: "https://www.facebook.com/share/1G6nqzJPj4/",
+    telegram: "https://t.me/championsarisingministryCAM",
+  },
+};
