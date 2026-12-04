@@ -47,11 +47,14 @@ crud(Message, "messages");
 crud(Event, "events");
 crud(Location, "locations");
 
-router.post("/media/:kind", authorize("messages"), uploadMedia, (req, res) => {
+router.post("/media/:kind", (req, res, next) => {
+  const resource = req.params.kind === "event-thumbnail" ? "events" : "messages";
+  authorize(resource)(req, res, next);
+}, uploadMedia, (req, res) => {
   if (!req.file) {
     return res.status(400).json({ success: false, message: "Choose a file to upload" });
   }
-  const directory = req.params.kind === "image" ? "images" : "audio";
+  const directory = req.params.kind === "audio" ? "audio" : "images";
   res.status(201).json({
     success: true,
     data: {

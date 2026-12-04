@@ -11,6 +11,12 @@ const allowedTypes = {
     "image/webp": "webp",
     "image/gif": "gif",
   },
+  "event-thumbnail": {
+    "image/jpeg": "jpg",
+    "image/png": "png",
+    "image/webp": "webp",
+    "image/gif": "gif",
+  },
   audio: {
     "audio/mpeg": "mp3",
     "audio/mp4": "m4a",
@@ -31,7 +37,8 @@ function uploadMedia(req, res, next) {
     return next(error);
   }
 
-  const directoryName = kind === "image" ? "images" : "audio";
+  const isImage = kind === "image" || kind === "event-thumbnail";
+  const directoryName = isImage ? "images" : "audio";
   const storage = multer.diskStorage({
     destination(req, file, callback) {
       const directory = path.join(uploadDirectory, directoryName);
@@ -43,10 +50,10 @@ function uploadMedia(req, res, next) {
   });
   const upload = multer({
     storage,
-    limits: { fileSize: kind === "image" ? 8 * 1024 * 1024 : 100 * 1024 * 1024 },
+    limits: { fileSize: isImage ? 8 * 1024 * 1024 : 100 * 1024 * 1024 },
     fileFilter(req, file, callback) {
       if (!Object.prototype.hasOwnProperty.call(allowedTypes[kind], file.mimetype)) {
-        const error = new Error(kind === "image"
+        const error = new Error(isImage
           ? "Upload a JPEG, PNG, WebP, or GIF image."
           : "Upload an MP3, M4A, WAV, or OGG audio file.");
         error.status = 415;

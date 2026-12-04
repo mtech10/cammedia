@@ -2,7 +2,7 @@ import { useCallback, useEffect, useState } from "react";
 import { CalendarDays, Pencil, Radio, Trash2 } from "lucide-react";
 import Card from "../../ui/Card";
 import Button from "../../ui/Button";
-import { api } from "../../services/api";
+import { api, mediaUrl } from "../../services/api";
 
 const emptyForm = {
   title: "",
@@ -12,6 +12,7 @@ const emptyForm = {
   description: "",
   livestreamUrl: "",
   telegramLiveUrl: "",
+  thumbnailUrl: "",
 };
 
 function toLocalDateTime(value) {
@@ -27,6 +28,8 @@ export default function EventsPage() {
   const [editingId, setEditingId] = useState(null);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  const [uploadingThumbnail, setUploadingThumbnail] = useState(false);
+  const [thumbnailFilename, setThumbnailFilename] = useState("");
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
 
@@ -58,7 +61,29 @@ export default function EventsPage() {
   const resetForm = () => {
     setForm(emptyForm);
     setEditingId(null);
+    setThumbnailFilename("");
     setSuccess("");
+  };
+
+  const uploadThumbnail = async (event) => {
+    const file = event.target.files?.[0];
+    event.target.value = "";
+    if (!file) return;
+
+    setUploadingThumbnail(true);
+    setError("");
+    setSuccess("");
+    const body = new FormData();
+    body.append("file", file);
+    try {
+      const { data } = await api("/admin/media/event-thumbnail", { method: "POST", body });
+      setForm((current) => ({ ...current, thumbnailUrl: data.url }));
+      setThumbnailFilename(data.filename);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setUploadingThumbnail(false);
+    }
   };
 
   const submit = async (event) => {
@@ -97,7 +122,9 @@ export default function EventsPage() {
       description: service.description || "",
       livestreamUrl: service.livestreamUrl || "",
       telegramLiveUrl: service.telegramLiveUrl || "",
+      thumbnailUrl: service.thumbnailUrl || "",
     });
+    setThumbnailFilename("");
     setEditingId(service._id);
     setError("");
     setSuccess("");
@@ -121,7 +148,7 @@ export default function EventsPage() {
       <p className="text-xs font-bold uppercase tracking-widest text-brand-primary">Programme management</p>
       <h1 className="mt-2 text-3xl font-bold">Services &amp; Livestreams</h1>
       <p className="mt-2 text-sm font-medium text-brand-muted">
-        Add a YouTube video stream and/or a Telegram audio link. Published services with a stream appear in Watch Live on the homepage.
+        Add a YouTube video stream and/or a Telegram audio link. Telegram audio opens in Telegram; scheduled services can show a thumbnail on the homepage.
       </p>
 
       <Card className="mt-6">
@@ -164,6 +191,21 @@ export default function EventsPage() {
               className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary"
             />
           </label>
+          <div className="sm:col-span-2">
+            <label className="block text-sm font-semibold">
+              Service thumbnail
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp,image/gif"
+                onChange={uploadThumbnail}
+                className="mt-2 block w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-brand-primary file:px-3 file:py-2 file:font-semibold file:text-black"
+              />
+              <span className="mt-1 block text-xs font-medium text-brand-muted">JPEG, PNG, WebP or GIF; maximum 8 MB.</span>
+            </label>
+            {uploadingThumbnail && <p role="status" className="mt-2 text-xs text-brand-muted">Uploading thumbnail...</p>}
+            {thumbnailFilename && <p className="mt-2 text-xs text-brand-muted">Uploaded: {thumbnailFilename}</p>}
+            {form.thumbnailUrl && <img src={mediaUrl(form.thumbnailUrl)} alt="Service thumbnail preview" className="mt-3 aspect-video max-h-48 rounded-lg border border-brand-border object-cover" />}
+          </div>
           <label className="block text-sm font-semibold sm:col-span-2">
             YouTube livestream or video URL
             <input
@@ -202,7 +244,7 @@ export default function EventsPage() {
           {error && <p role="alert" className="text-sm font-semibold text-red-500 sm:col-span-2">{error}</p>}
           {success && <p role="status" className="text-sm font-semibold text-green-500 sm:col-span-2">{success}</p>}
           <div className="flex gap-3 sm:col-span-2">
-            <Button type="submit" loading={saving}>{editingId ? "Save changes" : "Add service"}</Button>
+            <Button type="submit" loading={saving} disabled={uploadingThumbnail}>{editingId ? "Save changes" : "Add service"}</Button>
             {editingId && <Button type="button" variant="secondary" onClick={resetForm}>Cancel</Button>}
           </div>
         </form>
@@ -226,6 +268,7 @@ export default function EventsPage() {
                   {service.telegramLiveUrl && <p className="mt-1 flex items-center gap-2 truncate text-xs font-medium text-brand-muted"><Radio className="h-4 w-4 shrink-0" />Telegram: {service.telegramLiveUrl}</p>}
                   {!service.livestreamUrl && !service.telegramLiveUrl && <p className="mt-1 text-xs font-medium text-brand-muted">No livestream link added</p>}
                 </div>
+                {service.thumbnailUrl && <img src={mediaUrl(service.thumbnailUrl)} alt={`${service.title} thumbnail`} className="order-first aspect-video w-full rounded-lg object-cover sm:order-none sm:w-36" />}
                 <div className="flex shrink-0 gap-2">
                   <Button type="button" variant="secondary" size="sm" onClick={() => editEvent(service)}><Pencil className="h-4 w-4" />Edit</Button>
                   <Button type="button" variant="secondary" size="sm" onClick={() => deleteEvent(service)}><Trash2 className="h-4 w-4" />Delete</Button>
