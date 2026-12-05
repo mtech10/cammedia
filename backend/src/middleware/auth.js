@@ -4,10 +4,7 @@ const env = require("../config/env");
 
 const rolePermissions = {
   super_admin: ["*"],
-  media_admin: ["messages", "settings"],
-  programme_admin: ["events", "announcements"],
-  content_editor: ["settings", "giving", "locations", "announcements"],
-  engagement_admin: ["engagement"],
+  media_admin: ["messages", "events", "announcements", "giving", "locations", "settings", "visitors", "activity"],
 };
 
 async function authenticate(req, res, next) {

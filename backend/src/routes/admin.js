@@ -76,12 +76,13 @@ router.post("/media/:kind", (req, res, next) => {
 
 router.get("/overview", async (req, res, next) => {
   try {
+    const canViewPrayerRequests = req.admin.role === "super_admin";
     const [messages, events, locations, giving, prayerRequests, visitors, admins] = await Promise.all([
       Message.countDocuments(),
       Event.countDocuments(),
       Location.countDocuments(),
       Giving.countDocuments({ active: true }),
-      Engagement.countDocuments({ type: "prayer" }),
+      canViewPrayerRequests ? Engagement.countDocuments({ type: "prayer" }) : Promise.resolve(null),
       Engagement.countDocuments({ type: "visitor" }),
       req.admin.role === "super_admin" ? Admin.countDocuments() : Promise.resolve(null),
     ]);
@@ -149,15 +150,28 @@ router.put("/giving-settings", authorize("giving"), activity("update", "giving")
   } catch (error) { next(error); }
 });
 
-router.get("/engagement", authorize("engagement"), async (req, res, next) => {
+router.get("/engagement", (req, res, next) => {
+  const permission = req.query.type === "prayer"
+    ? "engagement"
+    : req.query.type === "visitor"
+      ? "visitors"
+      : null;
+  if (!permission) return res.status(400).json({ success: false, message: "Choose prayer or visitor submissions" });
+  authorize(permission)(req, res, next);
+}, async (req, res, next) => {
   try {
-    const filter = {};
-    if (req.query.type === "prayer" || req.query.type === "visitor") filter.type = req.query.type;
-    res.json({ success: true, data: await Engagement.find(filter).sort({ createdAt: -1 }) });
-  }
-  catch (error) { next(error); }
+    res.json({ success: true, data: await Engagement.find({ type: req.query.type }).sort({ createdAt: -1 }) });
+  } catch (error) { next(error); }
 });
-router.put("/engagement/:id", authorize("engagement"), activity("update", "engagement"), async (req, res, next) => {
+router.put("/engagement/:id", async (req, res, next) => {
+  try {
+    const item = await Engagement.findById(req.params.id).select("type").lean();
+    if (!item) return res.status(404).json({ success: false, message: "Submission not found" });
+    const permission = item.type === "prayer" ? "engagement" : item.type === "visitor" ? "visitors" : null;
+    if (!permission) return res.status(403).json({ success: false, message: "You do not have permission for this action" });
+    authorize(permission)(req, res, next);
+  } catch (error) { next(error); }
+}, activity("update", "engagement"), async (req, res, next) => {
   try {
     const item = await Engagement.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true });
     if (!item) return res.status(404).json({ success: false, message: "Submission not found" });
@@ -232,7 +246,7 @@ router.post("/admins", authorize("*"), activity("create", "admins"), async (req,
       return res.status(400).json({ success: false, message: "Provide administrator details" });
     }
     const { name, email, password, role } = req.body;
-    const roles = ["super_admin", "media_admin", "programme_admin", "content_editor", "engagement_admin"];
+    const roles = ["super_admin", "media_admin"];
     if (typeof name !== "string" || !name.trim() || name.trim().length > 100 ||
       typeof email !== "string" || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim()) ||
       typeof password !== "string" || password.length < 12 ||
@@ -253,7 +267,7 @@ router.put("/admins/:id", authorize("*"), activity("update", "admins"), async (r
     const admin = await Admin.findById(req.params.id);
     if (!admin) return res.status(404).json({ success: false, message: "Administrator not found" });
 
-    const roles = ["super_admin", "media_admin", "programme_admin", "content_editor", "engagement_admin"];
+    const roles = ["super_admin", "media_admin"];
     const updates = {};
     const { name, email, role, active, password } = req.body;
 
@@ -304,7 +318,7 @@ router.put("/admins/:id", authorize("*"), activity("update", "admins"), async (r
   } catch (error) { next(error); }
 });
 
-router.get("/activity", authorize("*"), async (req, res, next) => {
+router.get("/activity", authorize("activity"), async (req, res, next) => {
   try { res.json({ success: true, data: await ActivityLog.find().populate("admin", "name email role").sort({ createdAt: -1 }).limit(200) }); }
   catch (error) { next(error); }
 });

@@ -3,8 +3,8 @@ import { api } from "../../services/api";
 import Button from "../../ui/Button";
 import Card from "../../ui/Card";
 
-const roles = ["super_admin", "media_admin", "programme_admin", "content_editor", "engagement_admin"];
-const emptyForm = { name: "", email: "", password: "", role: "content_editor" };
+const roles = ["super_admin", "media_admin"];
+const emptyForm = { name: "", email: "", password: "", role: "media_admin" };
 
 function roleLabel(role) {
   return role.replaceAll("_", " ");

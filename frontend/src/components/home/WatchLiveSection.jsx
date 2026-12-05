@@ -84,24 +84,42 @@ export default function WatchLiveSection() {
             <img
               src={mediaUrl(liveEvent.thumbnailUrl)}
               alt={`${liveEvent.title} service thumbnail`}
-              className="aspect-video max-h-[520px] w-full object-cover"
+              className="aspect-video max-h-130 w-full object-cover"
             />
             <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 to-transparent px-5 pb-5 pt-16 text-white sm:px-8 sm:pb-7">
               <p className="font-bold sm:text-lg">{liveEvent.title}</p>
-              <p className="mt-1 text-sm text-white/80">{new Date(liveEvent.startsAt).toLocaleString()}</p>
+              <p className="mt-1 text-sm text-white/80">
+                {new Date(liveEvent.startsAt).toLocaleString()}
+              </p>
             </div>
-            {eventsError && <p role="status" className="p-3 text-center text-xs font-semibold text-red-400">Upcoming services could not be loaded.</p>}
+            {eventsError && (
+              <p
+                role="status"
+                className="p-3 text-center text-xs font-semibold text-red-400"
+              >
+                Upcoming services could not be loaded.
+              </p>
+            )}
           </div>
         ) : (
           <div className="flex min-h-56 flex-col items-center justify-center p-6 text-center md:min-h-72">
             <Radio className="h-9 w-9 text-brand-primary" />
-            <p className="mt-4 font-bold">{liveEvent ? liveEvent.title : "We’re not live right now"}</p>
+            <p className="mt-4 font-bold">
+              {liveEvent ? liveEvent.title : "We’re not live right now"}
+            </p>
             <p className="mt-2 text-sm font-medium text-brand-muted">
               {liveEvent
                 ? new Date(liveEvent.startsAt).toLocaleString()
                 : "The livestream will appear here when the ministry is broadcasting."}
             </p>
-            {eventsError && <p role="status" className="mt-3 text-xs font-semibold text-red-400">Upcoming live services could not be loaded.</p>}
+            {eventsError && (
+              <p
+                role="status"
+                className="mt-3 text-xs font-semibold text-red-400"
+              >
+                Upcoming live services could not be loaded.
+              </p>
+            )}
           </div>
         )}
         <div className="flex flex-wrap justify-center gap-3 border-t border-brand-border p-4">
@@ -113,12 +131,18 @@ export default function WatchLiveSection() {
           )}
           {youtubeUrl ? (
             <a href={youtubeUrl} target="_blank" rel="noreferrer">
-              <Button variant="secondary"><ExternalLink className="h-4 w-4" />Open YouTube</Button>
+              <Button variant="secondary">
+                <ExternalLink className="h-4 w-4" />
+                Open YouTube
+              </Button>
             </a>
           ) : null}
           {telegramUrl && (
             <a href={telegramUrl} target="_blank" rel="noreferrer">
-              <Button variant="secondary"><ExternalLink className="h-4 w-4" />Listen on Telegram</Button>
+              <Button variant="secondary">
+                <ExternalLink className="h-4 w-4" />
+                Listen on Telegram
+              </Button>
             </a>
           )}
         </div>

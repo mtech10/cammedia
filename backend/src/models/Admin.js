@@ -7,9 +7,9 @@ const adminSchema = new mongoose.Schema(
     passwordHash: { type: String, required: true, select: false },
     role: {
       type: String,
-      enum: ["super_admin", "media_admin", "programme_admin", "content_editor", "engagement_admin"],
+      enum: ["super_admin", "media_admin"],
       required: true,
-      default: "content_editor",
+      default: "media_admin",
     },
     active: { type: Boolean, default: true },
   },

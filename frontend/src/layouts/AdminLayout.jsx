@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, Navigate, NavLink, Outlet } from "react-router-dom";
+import { Link, Navigate, NavLink, Outlet, useLocation } from "react-router-dom";
 import { LayoutDashboard, BookOpen, Radio, Megaphone, MapPin, CreditCard, HeartHandshake, UserRound, Settings, Users, ScrollText, LogOut } from "lucide-react";
 import BrandLogo from "../ui/BrandLogo";
 import { api } from "../services/api";
@@ -20,6 +20,7 @@ const links = [
 
 export default function AdminLayout() {
   const token = localStorage.getItem("cam_token");
+  const location = useLocation();
   const [role, setRole] = useState("");
 
   useEffect(() => {
@@ -37,16 +38,16 @@ export default function AdminLayout() {
   }, [token]);
 
   if (!token) return <Navigate to="/admin/login" replace />;
+  if (!role) return <p className="p-8 text-brand-muted">Loading administrator access...</p>;
+  if (role === "media_admin" && ["/admin/prayer-requests", "/admin/admins"].some((path) => location.pathname.startsWith(path))) {
+    return <Navigate to="/admin" replace />;
+  }
 
-  const permissions = {
-    media_admin: ["messages", "settings"],
-    programme_admin: ["events", "announcements"],
-    content_editor: ["giving", "locations", "settings", "announcements"],
-    engagement_admin: ["prayer-requests", "visitors"],
-  };
   const visibleLinks = role === "super_admin"
     ? links
-    : links.filter(([, section]) => !section || (permissions[role] || []).includes(section));
+    : role === "media_admin"
+      ? links.filter(([, section]) => !["prayer-requests", "admins"].includes(section))
+      : [];
 
   const logout = () => {
     localStorage.removeItem("cam_token");

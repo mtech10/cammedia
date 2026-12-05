@@ -26,16 +26,10 @@ export default function DashboardPage() {
     ["First-time visitors", overview?.visitors, "/admin/visitors"],
     ...(overview?.admins !== null && overview?.admins !== undefined ? [["Administrators", overview.admins, "/admin/admins"]] : []),
   ];
-  const permissions = {
-    media_admin: ["messages"],
-    programme_admin: ["events"],
-    content_editor: ["locations", "giving"],
-    engagement_admin: ["prayer-requests", "visitors"],
-  };
   const visibleCards = admin?.role === "super_admin"
     ? cards
-    : admin
-      ? cards.filter(([, , to]) => (permissions[admin.role] || []).includes(to.split("/").pop()))
+    : admin?.role === "media_admin"
+      ? cards.filter(([, , to]) => !["prayer-requests", "admins"].includes(to.split("/").pop()))
       : [];
 
   return (
