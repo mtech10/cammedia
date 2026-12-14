@@ -100,18 +100,6 @@ export default function GivingInformation() {
                 {giving.instructions}
               </p>
             )}
-            {giving.approvedChannels?.length > 0 && (
-              <div className="rounded-xl border border-brand-border bg-brand-surface p-4">
-                <h4 className="text-sm font-bold text-brand-white">
-                  Other approved ways to give
-                </h4>
-                <ul className="mt-2 list-inside list-disc space-y-1 text-sm font-medium text-brand-muted">
-                  {giving.approvedChannels.map((channel) => (
-                    <li key={channel}>{channel}</li>
-                  ))}
-                </ul>
-              </div>
-            )}
             <p
               role="status"
               className="text-center text-xs font-medium text-brand-muted"

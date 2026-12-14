@@ -147,15 +147,6 @@ export default function PublicLayout() {
           <div>
             <h2 className="font-bold text-brand-white">Connect with us</h2>
             <div className="mt-4 flex flex-wrap gap-3">
-              {siteConfig.contact.email && (
-                <a
-                  href={`mailto:${siteConfig.contact.email}`}
-                  aria-label="Email Champions Arising Ministry"
-                  className="social-link"
-                >
-                  <Mail />
-                </a>
-              )}
               {siteConfig.social.instagram && (
                 <a
                   href={siteConfig.social.instagram}
@@ -190,7 +181,7 @@ export default function PublicLayout() {
                 </a>
               )}
             </div>
-            <div className="mt-4 grid gap-2">
+            <div className="pl-3 mt-4 grid gap-2">
               {siteConfig.contact.email && (
                 <a
                   className="flex items-center gap-2 font-medium hover:text-brand-primary"
@@ -231,7 +222,6 @@ export default function PublicLayout() {
                 : "About Champions Arising Ministry"
         }
         size="lg"
-        hideScrollbar={modal === "giving"}
       >
         {modal === "giving" ? (
           <GivingInformation />

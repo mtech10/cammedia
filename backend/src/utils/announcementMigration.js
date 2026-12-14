@@ -9,15 +9,6 @@ function validDate(value) {
   return Number.isNaN(date.getTime()) ? null : date;
 }
 
-function validHttpUrl(value) {
-  if (typeof value !== "string") return false;
-  try {
-    return ["http:", "https:"].includes(new URL(value).protocol);
-  } catch {
-    return false;
-  }
-}
-
 async function migrateLegacyAnnouncement() {
   const setting = await Setting.findOne({ key: LEGACY_KEY }).lean();
   const config = setting?.value;
@@ -42,24 +33,15 @@ async function migrateLegacyAnnouncement() {
   else if (enabled && publicationStart && publicationStart > now) status = "scheduled";
   else if (enabled) status = "published";
 
-  const linkIsValid = validHttpUrl(legacy.linkUrl);
   const legacyAnnouncement = {
     title: legacy.title.trim().slice(0, 120),
     description: legacy.message.trim().slice(0, 5000),
-    category: "General",
     flyerImage: typeof legacy.imageUrl === "string" ? legacy.imageUrl : "",
     displayType: legacy.displayMode === "flyer" ? "popup" : "banner",
     publicationStart,
     expiryDate,
     displayFrequency: "session",
     status,
-    callToAction: {
-      label: linkIsValid && typeof legacy.linkText === "string" && legacy.linkText.trim()
-        ? legacy.linkText.trim().slice(0, 40)
-        : linkIsValid ? "Learn more" : "",
-      actionType: linkIsValid ? "external" : "none",
-      url: linkIsValid ? legacy.linkUrl.trim() : "",
-    },
     legacyKey: LEGACY_KEY,
   };
 

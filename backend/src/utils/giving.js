@@ -12,14 +12,11 @@ function accountFrom(details) {
 
 function normalizeGiving(giving) {
   if (!giving) {
-    const fallback = {
-      ...defaults,
-      approvedChannels: [...defaults.approvedChannels],
-    };
-    return { ...fallback, accounts: [accountFrom(fallback)] };
+    return { ...defaults, accounts: [accountFrom(defaults)] };
   }
 
   const data = typeof giving.toObject === "function" ? giving.toObject() : { ...giving };
+  delete data.approvedChannels;
   if (!Array.isArray(data.accounts) || data.accounts.length === 0) {
     data.accounts = [accountFrom(data)];
   }

@@ -47,7 +47,6 @@ async function seed() {
     if (await Giving.countDocuments() === 0) {
       await Giving.create({
         ...givingDefaults,
-        approvedChannels: [...givingDefaults.approvedChannels],
       });
       console.log("Created the default giving settings");
     } else {

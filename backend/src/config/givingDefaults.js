@@ -4,5 +4,4 @@ module.exports = Object.freeze({
   accountNumber: "1624813274",
   currency: "NGN",
   instructions: "",
-  approvedChannels: Object.freeze([]),
 });

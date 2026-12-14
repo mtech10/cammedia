@@ -1,5 +1,4 @@
 import AnnouncementContent from "./AnnouncementContent";
-import { hasValidCallToAction } from "./announcementUtils";
 import { X } from "lucide-react";
 
 export default function AnnouncementPreview({
@@ -7,14 +6,6 @@ export default function AnnouncementPreview({
   device = "desktop",
 }) {
   const mobile = device === "mobile";
-  const action = hasValidCallToAction(announcement) ? (
-    <button
-      type="button"
-      className="inline-flex items-center justify-center rounded-lg bg-brand-primary px-4 py-2.5 text-sm font-bold text-black"
-    >
-      {announcement.callToAction.label}
-    </button>
-  ) : null;
 
   return (
     <div
@@ -32,7 +23,6 @@ export default function AnnouncementPreview({
             <AnnouncementContent
               announcement={announcement}
               layout="banner"
-              action={action}
             />
             <div className="space-y-2 opacity-40">
               <div className="h-4 w-2/3 rounded bg-brand-card" />
@@ -49,11 +39,8 @@ export default function AnnouncementPreview({
             >
               <X className="h-4 w-4" />
             </button>
-            <div className="w-full max-w-xl">
-              <AnnouncementContent
-                announcement={announcement}
-                action={action}
-              />
+            <div className="w-full max-w-3xl">
+              <AnnouncementContent announcement={announcement} />
             </div>
           </div>
         )}

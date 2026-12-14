@@ -34,8 +34,8 @@ export default function EventsPage() {
   const [success, setSuccess] = useState("");
 
   const fetchEvents = useCallback(async () => {
-      const result = await api("/admin/events");
-      return result.data || [];
+    const result = await api("/admin/events");
+    return result.data || [];
   }, []);
 
   useEffect(() => {
@@ -76,7 +76,10 @@ export default function EventsPage() {
     const body = new FormData();
     body.append("file", file);
     try {
-      const { data } = await api("/admin/media/event-thumbnail", { method: "POST", body });
+      const { data } = await api("/admin/media/event-thumbnail", {
+        method: "POST",
+        body,
+      });
       setForm((current) => ({ ...current, thumbnailUrl: data.url }));
       setThumbnailFilename(data.filename);
     } catch (requestError) {
@@ -98,7 +101,9 @@ export default function EventsPage() {
     };
 
     try {
-      const endpoint = editingId ? `/admin/events/${editingId}` : "/admin/events";
+      const endpoint = editingId
+        ? `/admin/events/${editingId}`
+        : "/admin/events";
       await api(endpoint, {
         method: editingId ? "PUT" : "POST",
         body: JSON.stringify(payload),
@@ -132,11 +137,18 @@ export default function EventsPage() {
   };
 
   const deleteEvent = async (service) => {
-    if (!window.confirm(`Delete "${service.title}"? This will remove its service and livestream link.`)) return;
+    if (
+      !window.confirm(
+        `Delete "${service.title}"? This will remove its service and livestream link.`,
+      )
+    )
+      return;
     setError("");
     try {
       await api(`/admin/events/${service._id}`, { method: "DELETE" });
-      setEvents((current) => current.filter((item) => item._id !== service._id));
+      setEvents((current) =>
+        current.filter((item) => item._id !== service._id),
+      );
       if (editingId === service._id) resetForm();
     } catch (requestError) {
       setError(requestError.message);
@@ -145,14 +157,15 @@ export default function EventsPage() {
 
   return (
     <div className="mx-auto max-w-4xl">
-      <p className="text-xs font-bold uppercase tracking-widest text-brand-primary">Programme management</p>
       <h1 className="mt-2 text-3xl font-bold">Services &amp; Livestreams</h1>
       <p className="mt-2 text-sm font-medium text-brand-muted">
-        Add a YouTube video stream and/or a Telegram audio link. Telegram audio opens in Telegram; scheduled services can show a thumbnail on the homepage.
+        Add a YouTube video stream and/or a Telegram audio link.
       </p>
 
       <Card className="mt-6">
-        <h2 className="text-lg font-bold">{editingId ? "Edit service" : "Add a service"}</h2>
+        <h2 className="text-lg font-bold">
+          {editingId ? "Edit service" : "Add a service"}
+        </h2>
         <form onSubmit={submit} className="mt-5 grid gap-4 sm:grid-cols-2">
           <label className="block text-sm font-semibold sm:col-span-2">
             Service name *
@@ -160,7 +173,9 @@ export default function EventsPage() {
               required
               maxLength={120}
               value={form.title}
-              onChange={(event) => setForm({ ...form, title: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, title: event.target.value })
+              }
               className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary"
             />
           </label>
@@ -170,7 +185,9 @@ export default function EventsPage() {
               required
               type="datetime-local"
               value={form.startsAt}
-              onChange={(event) => setForm({ ...form, startsAt: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, startsAt: event.target.value })
+              }
               className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary"
             />
           </label>
@@ -179,7 +196,9 @@ export default function EventsPage() {
             <input
               type="datetime-local"
               value={form.endsAt}
-              onChange={(event) => setForm({ ...form, endsAt: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, endsAt: event.target.value })
+              }
               className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary"
             />
           </label>
@@ -187,7 +206,9 @@ export default function EventsPage() {
             Location
             <input
               value={form.location}
-              onChange={(event) => setForm({ ...form, location: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, location: event.target.value })
+              }
               className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary"
             />
           </label>
@@ -200,11 +221,27 @@ export default function EventsPage() {
                 onChange={uploadThumbnail}
                 className="mt-2 block w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 text-sm file:mr-3 file:rounded-md file:border-0 file:bg-brand-primary file:px-3 file:py-2 file:font-semibold file:text-black"
               />
-              <span className="mt-1 block text-xs font-medium text-brand-muted">JPEG, PNG, WebP or GIF; maximum 8 MB.</span>
+              <span className="mt-1 block text-xs font-medium text-brand-muted">
+                JPEG, PNG, WebP or GIF; maximum 8 MB.
+              </span>
             </label>
-            {uploadingThumbnail && <p role="status" className="mt-2 text-xs text-brand-muted">Uploading thumbnail...</p>}
-            {thumbnailFilename && <p className="mt-2 text-xs text-brand-muted">Uploaded: {thumbnailFilename}</p>}
-            {form.thumbnailUrl && <img src={mediaUrl(form.thumbnailUrl)} alt="Service thumbnail preview" className="mt-3 aspect-video max-h-48 rounded-lg border border-brand-border object-cover" />}
+            {uploadingThumbnail && (
+              <p role="status" className="mt-2 text-xs text-brand-muted">
+                Uploading thumbnail...
+              </p>
+            )}
+            {thumbnailFilename && (
+              <p className="mt-2 text-xs text-brand-muted">
+                Uploaded: {thumbnailFilename}
+              </p>
+            )}
+            {form.thumbnailUrl && (
+              <img
+                src={mediaUrl(form.thumbnailUrl)}
+                alt="Service thumbnail preview"
+                className="mt-3 aspect-video max-h-48 rounded-lg border border-brand-border object-cover"
+              />
+            )}
           </div>
           <label className="block text-sm font-semibold sm:col-span-2">
             YouTube livestream or video URL
@@ -212,11 +249,14 @@ export default function EventsPage() {
               type="url"
               placeholder="https://www.youtube.com/live/VIDEO_ID"
               value={form.livestreamUrl}
-              onChange={(event) => setForm({ ...form, livestreamUrl: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, livestreamUrl: event.target.value })
+              }
               className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary"
             />
             <span className="mt-1 block text-xs font-medium text-brand-muted">
-              Paste a YouTube watch, live, or youtu.be video link for in-page playback.
+              Paste a YouTube watch, live, or youtu.be video link for in-page
+              playback.
             </span>
           </label>
           <label className="block text-sm font-semibold sm:col-span-2">
@@ -225,11 +265,14 @@ export default function EventsPage() {
               type="url"
               placeholder="https://t.me/yourchannel"
               value={form.telegramLiveUrl}
-              onChange={(event) => setForm({ ...form, telegramLiveUrl: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, telegramLiveUrl: event.target.value })
+              }
               className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary"
             />
             <span className="mt-1 block text-xs font-medium text-brand-muted">
-              Add a public Telegram channel or group link. Visitors can open it in Telegram to listen.
+              Add a public Telegram channel or group link. Visitors can open it
+              in Telegram to listen.
             </span>
           </label>
           <label className="block text-sm font-semibold sm:col-span-2">
@@ -237,15 +280,41 @@ export default function EventsPage() {
             <textarea
               rows="3"
               value={form.description}
-              onChange={(event) => setForm({ ...form, description: event.target.value })}
+              onChange={(event) =>
+                setForm({ ...form, description: event.target.value })
+              }
               className="mt-2 w-full rounded-lg border border-brand-border bg-brand-background px-3 py-2.5 font-medium outline-none focus:border-brand-primary"
             />
           </label>
-          {error && <p role="alert" className="text-sm font-semibold text-red-500 sm:col-span-2">{error}</p>}
-          {success && <p role="status" className="text-sm font-semibold text-green-500 sm:col-span-2">{success}</p>}
+          {error && (
+            <p
+              role="alert"
+              className="text-sm font-semibold text-red-500 sm:col-span-2"
+            >
+              {error}
+            </p>
+          )}
+          {success && (
+            <p
+              role="status"
+              className="text-sm font-semibold text-green-500 sm:col-span-2"
+            >
+              {success}
+            </p>
+          )}
           <div className="flex gap-3 sm:col-span-2">
-            <Button type="submit" loading={saving} disabled={uploadingThumbnail}>{editingId ? "Save changes" : "Add service"}</Button>
-            {editingId && <Button type="button" variant="secondary" onClick={resetForm}>Cancel</Button>}
+            <Button
+              type="submit"
+              loading={saving}
+              disabled={uploadingThumbnail}
+            >
+              {editingId ? "Save changes" : "Add service"}
+            </Button>
+            {editingId && (
+              <Button type="button" variant="secondary" onClick={resetForm}>
+                Cancel
+              </Button>
+            )}
           </div>
         </form>
       </Card>
@@ -253,31 +322,76 @@ export default function EventsPage() {
       <section className="mt-8">
         <h2 className="text-xl font-bold">Services</h2>
         {loading ? (
-          <p className="mt-4 text-sm font-medium text-brand-muted">Loading services...</p>
+          <p className="mt-4 text-sm font-medium text-brand-muted">
+            Loading services...
+          </p>
         ) : events.length ? (
           <div className="mt-4 space-y-3">
             {events.map((service) => (
-              <Card key={service._id} className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <Card
+                key={service._id}
+                className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center"
+              >
                 <div className="min-w-0">
                   <h3 className="truncate font-bold">{service.title}</h3>
                   <p className="mt-1 flex items-center gap-2 text-sm font-medium text-brand-muted">
                     <CalendarDays className="h-4 w-4 shrink-0" />
                     {new Date(service.startsAt).toLocaleString()}
                   </p>
-                  {service.livestreamUrl && <p className="mt-1 flex items-center gap-2 truncate text-xs font-medium text-brand-muted"><Radio className="h-4 w-4 shrink-0" />YouTube: {service.livestreamUrl}</p>}
-                  {service.telegramLiveUrl && <p className="mt-1 flex items-center gap-2 truncate text-xs font-medium text-brand-muted"><Radio className="h-4 w-4 shrink-0" />Telegram: {service.telegramLiveUrl}</p>}
-                  {!service.livestreamUrl && !service.telegramLiveUrl && <p className="mt-1 text-xs font-medium text-brand-muted">No livestream link added</p>}
+                  {service.livestreamUrl && (
+                    <p className="mt-1 flex items-center gap-2 truncate text-xs font-medium text-brand-muted">
+                      <Radio className="h-4 w-4 shrink-0" />
+                      YouTube: {service.livestreamUrl}
+                    </p>
+                  )}
+                  {service.telegramLiveUrl && (
+                    <p className="mt-1 flex items-center gap-2 truncate text-xs font-medium text-brand-muted">
+                      <Radio className="h-4 w-4 shrink-0" />
+                      Telegram: {service.telegramLiveUrl}
+                    </p>
+                  )}
+                  {!service.livestreamUrl && !service.telegramLiveUrl && (
+                    <p className="mt-1 text-xs font-medium text-brand-muted">
+                      No livestream link added
+                    </p>
+                  )}
                 </div>
-                {service.thumbnailUrl && <img src={mediaUrl(service.thumbnailUrl)} alt={`${service.title} thumbnail`} className="order-first aspect-video w-full rounded-lg object-cover sm:order-none sm:w-36" />}
+                {service.thumbnailUrl && (
+                  <img
+                    src={mediaUrl(service.thumbnailUrl)}
+                    alt={`${service.title} thumbnail`}
+                    className="order-first aspect-video w-full rounded-lg object-cover sm:order-none sm:w-36"
+                  />
+                )}
                 <div className="flex shrink-0 gap-2">
-                  <Button type="button" variant="secondary" size="sm" onClick={() => editEvent(service)}><Pencil className="h-4 w-4" />Edit</Button>
-                  <Button type="button" variant="secondary" size="sm" onClick={() => deleteEvent(service)}><Trash2 className="h-4 w-4" />Delete</Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => editEvent(service)}
+                  >
+                    <Pencil className="h-4 w-4" />
+                    Edit
+                  </Button>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    size="sm"
+                    onClick={() => deleteEvent(service)}
+                  >
+                    <Trash2 className="h-4 w-4" />
+                    Delete
+                  </Button>
                 </div>
               </Card>
             ))}
           </div>
         ) : (
-          <Card className="mt-4"><p className="text-sm font-medium text-brand-muted">No services have been added yet.</p></Card>
+          <Card className="mt-4">
+            <p className="text-sm font-medium text-brand-muted">
+              No services have been added yet.
+            </p>
+          </Card>
         )}
       </section>
     </div>

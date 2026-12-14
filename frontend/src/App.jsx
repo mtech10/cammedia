@@ -5,7 +5,6 @@ import PublicLayout from "./layouts/PublicLayout";
 import AdminLayout from "./layouts/AdminLayout";
 import HomePage from "./pages/public/HomePage";
 import MessagesPage from "./pages/public/MessagesPage";
-import AnnouncementDetailsPage from "./pages/public/AnnouncementDetailsPage";
 import LoginPage from "./pages/admin/LoginPage";
 import DashboardPage from "./pages/admin/DashboardPage";
 import ActivityLogPage from "./pages/admin/ActivityLogPage";
@@ -32,7 +31,6 @@ function App() {
         <Route element={<PublicLayout />}>
           <Route index element={<HomePage />} />
           <Route path="messages" element={<MessagesPage />} />
-          <Route path="announcements/:id" element={<AnnouncementDetailsPage />} />
         </Route>
         <Route path="admin/login" element={<LoginPage />} />
         <Route path="admin" element={<AdminLayout />}>

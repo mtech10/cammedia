@@ -1,5 +1,4 @@
 import { useEffect, useState } from "react";
-import AnnouncementAction from "./announcements/AnnouncementAction";
 import AnnouncementContent from "./announcements/AnnouncementContent";
 import Modal from "../ui/Modal";
 
@@ -88,19 +87,30 @@ export default function SiteAnnouncement({ announcements = [] }) {
               key={announcement._id}
               announcement={announcement}
               layout="banner"
-              action={<AnnouncementAction announcement={announcement} />}
             />
           ))}
         </section>
       )}
-      {popup && (
-        <Modal isOpen onClose={() => dismiss(popup)} title="Announcement" size="lg">
-          <AnnouncementContent
-            announcement={popup}
-            action={<AnnouncementAction announcement={popup} onAction={() => dismiss(popup)} />}
-          />
+      {popup?.flyerImage ? (
+        <Modal
+          isOpen
+          bare
+          onClose={() => dismiss(popup)}
+          title="Announcement flyer"
+          size="full"
+        >
+          <AnnouncementContent announcement={popup} />
         </Modal>
-      )}
+      ) : popup ? (
+        <Modal
+          isOpen
+          onClose={() => dismiss(popup)}
+          title="Announcement"
+          size="xl"
+        >
+          <AnnouncementContent announcement={popup} />
+        </Modal>
+      ) : null}
     </>
   );
 }

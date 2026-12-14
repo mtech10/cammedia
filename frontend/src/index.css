@@ -138,6 +138,15 @@ html[data-theme="light"] {
   --brand-border: #d7dbe1;
 }
 
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+*::-webkit-scrollbar {
+  display: none;
+}
+
 .quick-icon {
   display: flex;
   width: 40px;

@@ -107,7 +107,6 @@ router.put("/giving-settings", authorize("giving"), activity("update", "giving")
     }
     const hasText = (value) => typeof value === "string" && value.trim().length > 0;
     const accounts = Array.isArray(req.body.accounts) ? req.body.accounts : [req.body];
-    const approvedChannels = req.body.approvedChannels || [];
     const instructions = req.body.instructions ?? "";
     const validAccounts = accounts.length > 0 && accounts.length <= 10 && accounts.every((account) =>
       account &&
@@ -119,12 +118,8 @@ router.put("/giving-settings", authorize("giving"), activity("update", "giving")
         (typeof account.logoUrl === "string" &&
           (!account.logoUrl.trim() || /^\/uploads\/images\/[0-9a-f-]{36}\.(?:jpg|png|webp|gif)$/i.test(account.logoUrl.trim()))))
     );
-    const validChannels = Array.isArray(approvedChannels) &&
-      approvedChannels.length <= 10 &&
-      approvedChannels.every((channel) => hasText(channel) && channel.trim().length <= 120);
-
-    if (!validAccounts || typeof instructions !== "string" || instructions.length > 1000 || !validChannels) {
-      return res.status(400).json({ success: false, message: "Please provide valid bank, account, currency, instruction, and payment channel details" });
+    if (!validAccounts || typeof instructions !== "string" || instructions.length > 1000) {
+      return res.status(400).json({ success: false, message: "Please provide valid bank, account, currency, and instruction details" });
     }
 
     const normalizedAccounts = accounts.map((account) => ({
@@ -139,11 +134,10 @@ router.put("/giving-settings", authorize("giving"), activity("update", "giving")
       ...primaryAccount,
       accounts: normalizedAccounts,
       instructions: instructions.trim(),
-      approvedChannels: approvedChannels.map((channel) => channel.trim()),
     };
     const giving = await Giving.findOneAndUpdate(
       { active: true },
-      { $set: data, $setOnInsert: { active: true } },
+      { $set: data, $unset: { approvedChannels: "" }, $setOnInsert: { active: true } },
       { new: true, upsert: true, runValidators: true, setDefaultsOnInsert: true, sort: { updatedAt: -1 } },
     );
     res.json({ success: true, data: normalizeGiving(giving) });
